@@ -45,6 +45,8 @@ juce_add_plugin(PJES_VCOMP
     AU_MAIN_TYPE kAudioUnitType_Effect
 )
 
+juce_generate_juce_header(PJES_VCOMP)
+
 target_sources(PJES_VCOMP PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
