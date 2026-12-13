@@ -200,101 +200,330 @@ void VCompLookAndFeel::drawRotarySlider(
     float sliderPos, float startAngle, float endAngle,
     juce::Slider&)
 {
-    const float size = juce::jmin((float)width, (float)height) * 0.82f;
+    const float size = juce::jmin(
+        (float) width, (float) height) * 0.94f;
+
     const float cx = x + width * 0.5f;
     const float cy = y + height * 0.43f;
-    const float radius = size * 0.5f;
-    const float angle = startAngle + sliderPos * (endAngle - startAngle);
+
+    const float radius = size * 0.46f;
+    const float bodyRadius = radius * 0.94f;
+    const float faceRadius = radius * 0.78f;
+
+    const float angle =
+        startAngle + sliderPos * (endAngle - startAngle);
 
     const juce::Colour black  (0xff080d12);
-    const juce::Colour steel  (0xff65727a);
-    const juce::Colour silver (0xffd8d8d0);
+    const juce::Colour shadow (0xff111820);
+    const juce::Colour dark   (0xff29343b);
+    const juce::Colour steel  (0xff78858a);
+    const juce::Colour silver (0xffdfe0d9);
     const juce::Colour gold   (0xffc9a66d);
-    const juce::Colour face   (0xff202a32);
+    const juce::Colour ivory  (0xfff4f0e7);
 
-    // Drop shadow and heavy mounting bezel.
+    // -------------------------------------------------
+    // 1. Recessed mounting socket.
+    // -------------------------------------------------
+
+    g.setColour(black.withAlpha(0.9f));
+    g.fillEllipse(
+        cx - radius - 1.0f,
+        cy - radius + 2.5f,
+        radius * 2.0f + 2.0f,
+        radius * 2.0f + 2.0f);
+
+    juce::ColourGradient socket(
+        juce::Colour(0xff899196),
+        cx - radius, cy - radius,
+        juce::Colour(0xff202a31),
+        cx + radius, cy + radius,
+        true);
+
+    g.setGradientFill(socket);
+    g.fillEllipse(
+        cx - radius, cy - radius,
+        radius * 2.0f, radius * 2.0f);
+
     g.setColour(black.withAlpha(0.85f));
-    g.fillEllipse(cx - radius + 2.0f, cy - radius + 4.0f,
-                  size, size);
+    g.drawEllipse(
+        cx - radius + 1.0f,
+        cy - radius + 1.0f,
+        radius * 2.0f - 2.0f,
+        radius * 2.0f - 2.0f,
+        1.0f);
 
-    juce::ColourGradient bezel(
-        juce::Colour(0xffe1e0d8), cx - radius, cy - radius,
-        juce::Colour(0xff414d55), cx + radius, cy + radius,
+    // -------------------------------------------------
+    // 2. Thick cylindrical metal barrel.
+    // -------------------------------------------------
+
+    const float barrelY = cy + 2.2f;
+
+    juce::ColourGradient barrel(
+        juce::Colour(0xffd6d8d3),
+        cx - bodyRadius, barrelY - bodyRadius,
+        juce::Colour(0xff414d54),
+        cx + bodyRadius, barrelY + bodyRadius,
+        false);
+
+    g.setGradientFill(barrel);
+    g.fillEllipse(
+        cx - bodyRadius,
+        barrelY - bodyRadius,
+        bodyRadius * 2.0f,
+        bodyRadius * 2.0f);
+
+    // Deep lower edge of the cylindrical body.
+    g.setColour(black.withAlpha(0.75f));
+    g.drawEllipse(
+        cx - bodyRadius + 1.0f,
+        barrelY - bodyRadius + 1.0f,
+        bodyRadius * 2.0f - 2.0f,
+        bodyRadius * 2.0f - 2.0f,
+        1.2f);
+
+    // -------------------------------------------------
+    // 3. Individually machined knurling ribs.
+    // -------------------------------------------------
+
+    constexpr int ribCount = 40;
+
+    for (int i = 0; i < ribCount; ++i)
+    {
+        const float a =
+            juce::MathConstants<float>::twoPi
+            * (float)i / (float)ribCount;
+
+        const float ca = std::cos(a);
+        const float sa = std::sin(a);
+
+        const float outer = bodyRadius * 0.985f;
+        const float inner = bodyRadius * 0.865f;
+
+        const float x1 = cx + ca * inner;
+        const float y1 = barrelY + sa * inner;
+
+        const float x2 = cx + ca * outer;
+        const float y2 = barrelY + sa * outer;
+
+        const bool highlight = (i % 2 == 0);
+
+        g.setColour(
+            highlight
+                ? juce::Colour(0xffe5e5dd).withAlpha(0.95f)
+                : juce::Colour(0xff252f36).withAlpha(0.95f));
+
+        g.drawLine(
+            x1, y1, x2, y2,
+            highlight ? 1.15f : 0.85f);
+    }
+
+    // Fine lower knurling edge.
+    g.setColour(steel.withAlpha(0.7f));
+    g.drawEllipse(
+        cx - bodyRadius * 0.89f,
+        barrelY - bodyRadius * 0.89f,
+        bodyRadius * 1.78f,
+        bodyRadius * 1.78f,
+        0.7f);
+
+    // -------------------------------------------------
+    // 4. Raised aluminium top face.
+    // -------------------------------------------------
+
+    juce::ColourGradient topFace(
+        juce::Colour(0xfff0efe8),
+        cx - faceRadius * 0.6f,
+        cy - faceRadius * 0.8f,
+        juce::Colour(0xff68747a),
+        cx + faceRadius * 0.8f,
+        cy + faceRadius * 0.8f,
         true);
-    g.setGradientFill(bezel);
-    g.fillEllipse(cx - radius, cy - radius, size, size);
 
-    g.setColour(juce::Colour(0xff252f37));
-    g.drawEllipse(cx - radius + 2.0f, cy - radius + 2.0f,
-                  size - 4.0f, size - 4.0f, 1.0f);
+    g.setGradientFill(topFace);
+    g.fillEllipse(
+        cx - faceRadius,
+        cy - faceRadius,
+        faceRadius * 2.0f,
+        faceRadius * 2.0f);
 
-    const float inner = radius * 0.82f;
-    juce::ColourGradient faceGradient(
-        juce::Colour(0xff53616a), cx - inner * 0.5f, cy - inner * 0.65f,
-        juce::Colour(0xff111a22), cx + inner * 0.5f, cy + inner * 0.8f,
-        true);
-    g.setGradientFill(faceGradient);
-    g.fillEllipse(cx - inner, cy - inner, inner * 2.0f, inner * 2.0f);
+    // Machined outer lip.
+    g.setColour(silver.withAlpha(0.95f));
+    g.drawEllipse(
+        cx - faceRadius,
+        cy - faceRadius,
+        faceRadius * 2.0f,
+        faceRadius * 2.0f,
+        1.1f);
 
-    g.setColour(juce::Colour(0xff9ba3a2).withAlpha(0.65f));
-    g.drawEllipse(cx - inner + 1.0f, cy - inner + 1.0f,
-                  inner * 2.0f - 2.0f, inner * 2.0f - 2.0f, 0.8f);
+    g.setColour(steel.withAlpha(0.8f));
+    g.drawEllipse(
+        cx - faceRadius + 2.0f,
+        cy - faceRadius + 2.0f,
+        faceRadius * 2.0f - 4.0f,
+        faceRadius * 2.0f - 4.0f,
+        0.65f);
 
-    // Engraved precision scale.
+    // Subtle concentric lathe-machined surface rings.
+    for (int i = 0; i < 9; ++i)
+    {
+        const float r =
+            faceRadius * (0.90f - (float)i * 0.075f);
+
+        g.setColour(
+            (i % 2 == 0 ? ivory : steel).withAlpha(0.22f));
+
+        g.drawEllipse(
+            cx - r, cy - r,
+            r * 2.0f, r * 2.0f,
+            0.45f);
+    }
+
+    // Fine radial machining marks.
+    for (int i = 0; i < 48; ++i)
+    {
+        const float a =
+            juce::MathConstants<float>::twoPi
+            * (float)i / 48.0f;
+
+        const float outer = faceRadius * 0.88f;
+        const float inner = faceRadius * 0.81f;
+
+        g.setColour(
+            (i % 2 == 0 ? ivory : steel).withAlpha(0.35f));
+
+        g.drawLine(
+            cx + std::cos(a) * inner,
+            cy + std::sin(a) * inner,
+            cx + std::cos(a) * outer,
+            cy + std::sin(a) * outer,
+            0.45f);
+    }
+
+    // -------------------------------------------------
+    // 5. Precision engraved position scale.
+    // -------------------------------------------------
+
     for (int i = 0; i <= 20; ++i)
     {
-        const float a = startAngle +
+        const float a =
+            startAngle +
             (endAngle - startAngle) * (float)i / 20.0f;
+
         const bool major = (i % 5 == 0);
-        const float outerR = radius * 0.94f;
-        const float innerR = radius * (major ? 0.79f : 0.84f);
 
-        const float x1 = cx + std::cos(a) * innerR;
-        const float y1 = cy + std::sin(a) * innerR;
-        const float x2 = cx + std::cos(a) * outerR;
-        const float y2 = cy + std::sin(a) * outerR;
+        const float outer = radius * 1.08f;
+        const float inner =
+            radius * (major ? 0.96f : 1.01f);
 
-        g.setColour(major ? silver.withAlpha(0.95f)
-                          : steel.withAlpha(0.85f));
-        g.drawLine(x1, y1, x2, y2, major ? 1.2f : 0.65f);
+        g.setColour(
+            major ? silver.withAlpha(0.95f)
+                  : steel.withAlpha(0.8f));
+
+        g.drawLine(
+            cx + std::cos(a) * inner,
+            cy + std::sin(a) * inner,
+            cx + std::cos(a) * outer,
+            cy + std::sin(a) * outer,
+            major ? 1.0f : 0.6f);
     }
 
-    // Graduated active arc.
+    // Active position arc.
     juce::Path arc;
-    arc.addCentredArc(cx, cy, radius * 1.02f, radius * 1.02f,
-                      0.0f, startAngle, angle, true);
-    g.setColour(gold.withAlpha(0.95f));
-    g.strokePath(arc, juce::PathStrokeType(2.2f));
 
-    // Machined radial face with subtle turned-metal rings.
-    for (int i = 0; i < 7; ++i)
-    {
-        const float r = inner * (0.88f - i * 0.085f);
-        g.setColour((i % 2 == 0 ? silver : steel).withAlpha(0.12f));
-        g.drawEllipse(cx - r, cy - r, r * 2.0f, r * 2.0f, 0.55f);
-    }
-
-    // Raised pointer insert.
-    const float pointerLength = inner * 0.70f;
-    const float px = cx + std::cos(angle) * pointerLength;
-    const float py = cy + std::sin(angle) * pointerLength;
-
-    g.setColour(black.withAlpha(0.8f));
-    g.drawLine(cx + 1.5f, cy + 2.0f, px + 1.5f, py + 2.0f, 4.0f);
-    g.setColour(gold);
-    g.drawLine(cx, cy, px, py, 2.5f);
-    g.setColour(silver);
-    g.drawLine(cx - 0.6f, cy - 0.6f, px - 0.6f, py - 0.6f, 0.65f);
-
-    // Raised centre hub.
-    juce::ColourGradient hub(
-        juce::Colour(0xfff1eee5), cx - 5.0f, cy - 6.0f,
-        juce::Colour(0xff6d777b), cx + 6.0f, cy + 7.0f,
+    arc.addCentredArc(
+        cx, cy,
+        radius * 1.12f,
+        radius * 1.12f,
+        0.0f,
+        startAngle,
+        angle,
         true);
-    g.setGradientFill(hub);
-    g.fillEllipse(cx - 6.0f, cy - 6.0f, 12.0f, 12.0f);
+
+    g.setColour(gold);
+    g.strokePath(
+        arc,
+        juce::PathStrokeType(1.6f));
+
+    // -------------------------------------------------
+    // 6. Raised physical pointer.
+    // -------------------------------------------------
+
+    const float pointerLength = faceRadius * 0.78f;
+    const float pointerWidth = 2.0f;
+
+    const float px =
+        cx + std::cos(angle) * pointerLength;
+
+    const float py =
+        cy + std::sin(angle) * pointerLength;
+
+    const float perpX = -std::sin(angle);
+    const float perpY =  std::cos(angle);
+
+    juce::Path pointer;
+
+    pointer.startNewSubPath(
+        cx + perpX * pointerWidth,
+        cy + perpY * pointerWidth);
+
+    pointer.lineTo(
+        cx - perpX * pointerWidth,
+        cy - perpY * pointerWidth);
+
+    pointer.lineTo(
+        px - perpX * 0.7f,
+        py - perpY * 0.7f);
+
+    pointer.lineTo(
+        px + perpX * 0.7f,
+        py + perpY * 0.7f);
+
+    pointer.closeSubPath();
+
     g.setColour(black.withAlpha(0.7f));
-    g.drawEllipse(cx - 6.0f, cy - 6.0f, 12.0f, 12.0f, 0.7f);
+    g.fillPath(pointer, juce::AffineTransform::translation(1.0f, 1.5f));
+
+    g.setColour(gold);
+    g.fillPath(pointer);
+
+    g.setColour(ivory.withAlpha(0.8f));
+    g.strokePath(pointer, juce::PathStrokeType(0.55f));
+
+    // -------------------------------------------------
+    // 7. Raised centre hub and retaining ring.
+    // -------------------------------------------------
+
+    const float hubRadius = faceRadius * 0.17f;
+
+    juce::ColourGradient hub(
+        juce::Colour(0xfffffdf3),
+        cx - hubRadius, cy - hubRadius,
+        juce::Colour(0xff707b80),
+        cx + hubRadius, cy + hubRadius,
+        true);
+
+    g.setGradientFill(hub);
+    g.fillEllipse(
+        cx - hubRadius,
+        cy - hubRadius,
+        hubRadius * 2.0f,
+        hubRadius * 2.0f);
+
+    g.setColour(black.withAlpha(0.75f));
+    g.drawEllipse(
+        cx - hubRadius,
+        cy - hubRadius,
+        hubRadius * 2.0f,
+        hubRadius * 2.0f,
+        0.8f);
+
+    g.setColour(ivory.withAlpha(0.75f));
+    g.drawEllipse(
+        cx - hubRadius + 1.0f,
+        cy - hubRadius + 1.0f,
+        hubRadius * 2.0f - 2.0f,
+        hubRadius * 2.0f - 2.0f,
+        0.45f);
 }
 
 void VCompLookAndFeel::drawToggleButton(
