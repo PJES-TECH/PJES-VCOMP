@@ -605,83 +605,134 @@ void VCompLookAndFeel::drawToggleButton(
 
     const juce::Colour black (0xff080d12);
     const juce::Colour steel (0xff69757b);
-    const juce::Colour gold  (0xffc9a66d);
+    const juce::Colour gold  (0xffd6ae70);
     const juce::Colour ivory (0xfff1eadb);
 
-    // Solid mounting plate.
-    g.setColour(black);
-    g.fillRoundedRectangle(b.reduced(1.0f), 4.0f);
+    // Deep mounting shadow.
+    g.setColour(black.withAlpha(0.95f));
+    g.fillRoundedRectangle(b.reduced(0.5f).translated(1.0f, 2.0f), 5.0f);
 
+    // Brushed-metal switch mounting plate.
     juce::ColourGradient plate(
-        juce::Colour(0xff66727a), b.getX(), b.getY(),
-        juce::Colour(0xff202a32), b.getX(), b.getBottom(),
+        juce::Colour(0xffd1d0c6), b.getX(), b.getY(),
+        juce::Colour(0xff27323a), b.getX(), b.getBottom(),
         false);
+    plate.addColour(0.30, juce::Colour(0xff7e898b));
+    plate.addColour(0.62, juce::Colour(0xff46535b));
     g.setGradientFill(plate);
-    g.fillRoundedRectangle(b.reduced(2.0f), 3.0f);
+    g.fillRoundedRectangle(b.reduced(1.0f), 4.5f);
 
-    g.setColour(juce::Colour(0xffb8b9b2).withAlpha(0.7f));
-    g.drawRoundedRectangle(b.reduced(2.0f), 3.0f, 0.8f);
+    // Fine raised perimeter.
+    g.setColour(ivory.withAlpha(0.65f));
+    g.drawRoundedRectangle(b.reduced(1.5f), 4.0f, 0.9f);
 
-    // Recessed toggle socket and machined bezel.
+    g.setColour(black.withAlpha(0.75f));
+    g.drawRoundedRectangle(b.reduced(3.0f), 3.0f, 0.8f);
+
+    // Toggle socket.
     const float cx = b.getX() + 17.0f;
     const float cy = b.getCentreY();
 
+    g.setColour(black.withAlpha(0.8f));
+    g.fillEllipse(cx - 10.0f, cy - 10.0f, 20.0f, 20.0f);
+
     juce::ColourGradient bezel(
-        juce::Colour(0xffd4d4cc), cx - 8.0f, cy - 8.0f,
+        juce::Colour(0xfff1eee2), cx - 8.0f, cy - 8.0f,
         juce::Colour(0xff424e56), cx + 8.0f, cy + 8.0f,
         true);
     g.setGradientFill(bezel);
     g.fillEllipse(cx - 8.0f, cy - 8.0f, 16.0f, 16.0f);
 
-    g.setColour(black);
-    g.fillEllipse(cx - 5.5f, cy - 5.5f, 11.0f, 11.0f);
+    g.setColour(juce::Colour(0xff27323a));
+    g.drawEllipse(cx - 6.0f, cy - 6.0f, 12.0f, 12.0f, 0.9f);
 
-    // Lever angle changes with the real toggle state.
+    g.setColour(black);
+    g.fillEllipse(cx - 5.0f, cy - 5.0f, 10.0f, 10.0f);
+
+    // Real toggle lever position follows the actual switch state.
     const float leverX = cx + (active ? 2.0f : -2.0f);
     const float leverY = cy + (active ? -3.0f : 3.0f);
 
-    g.setColour(black.withAlpha(0.9f));
-    g.drawLine(cx + 1.0f, cy + 1.0f,
-               leverX + 1.0f, leverY + 1.0f, 4.5f);
-    g.setColour(juce::Colour(0xffbfc3bd));
-    g.drawLine(cx, cy, leverX, leverY, 3.2f);
-    g.setColour(ivory);
-    g.drawLine(cx - 0.6f, cy - 0.6f,
-               leverX - 0.6f, leverY - 0.6f, 0.8f);
+    // Lever shadow and metal shaft.
+    g.setColour(black.withAlpha(0.95f));
+    g.drawLine(cx + 1.0f, cy + 1.5f,
+               leverX + 1.0f, leverY + 1.5f, 5.0f);
 
+    g.setColour(juce::Colour(0xff56636a));
+    g.drawLine(cx, cy, leverX, leverY, 4.0f);
+
+    g.setColour(juce::Colour(0xffe4e2d8));
+    g.drawLine(cx - 0.5f, cy - 0.5f,
+               leverX - 0.5f, leverY - 0.5f, 1.2f);
+
+    // Machined toggle tip.
     juce::ColourGradient tip(
-        juce::Colour(0xfff0eee6), leverX - 3.0f, leverY - 3.0f,
-        juce::Colour(0xff68747a), leverX + 3.0f, leverY + 3.0f,
+        juce::Colour(0xfffffdf3), leverX - 3.0f, leverY - 3.0f,
+        juce::Colour(0xff58646c), leverX + 3.0f, leverY + 3.0f,
         true);
     g.setGradientFill(tip);
     g.fillEllipse(leverX - 3.0f, leverY - 3.0f, 6.0f, 6.0f);
 
-    // Status lamp.
+    g.setColour(ivory.withAlpha(0.8f));
+    g.drawEllipse(leverX - 3.0f, leverY - 3.0f, 6.0f, 6.0f, 0.55f);
+
+    // Status lamp housing.
     const float lx = b.getRight() - 12.0f;
     const float ly = b.getCentreY();
 
     g.setColour(black);
-    g.fillEllipse(lx - 4.0f, ly - 4.0f, 8.0f, 8.0f);
+    g.fillEllipse(lx - 5.0f, ly - 5.0f, 10.0f, 10.0f);
 
-    g.setColour(active ? gold.withAlpha(0.22f)
-                       : steel.withAlpha(0.2f));
-    g.fillEllipse(lx - 6.0f, ly - 6.0f, 12.0f, 12.0f);
+    g.setColour(steel.withAlpha(0.8f));
+    g.drawEllipse(lx - 4.5f, ly - 4.5f, 9.0f, 9.0f, 0.8f);
 
+    if (active)
+    {
+        // Multi-layer warm glow, strongest at the powered lamp.
+        for (int i = 5; i >= 1; --i)
+        {
+            const float radius = 5.0f + static_cast<float>(i) * 2.0f;
+            g.setColour(gold.withAlpha(0.025f * (6 - i)));
+            g.fillEllipse(lx - radius, ly - radius,
+                          radius * 2.0f, radius * 2.0f);
+        }
+    }
+    else
+    {
+        g.setColour(steel.withAlpha(0.12f));
+        g.fillEllipse(lx - 6.0f, ly - 6.0f, 12.0f, 12.0f);
+    }
+
+    // Glass-like illuminated lens.
     juce::ColourGradient lamp(
-        active ? juce::Colour(0xffffd58b) : juce::Colour(0xff59636a),
+        active ? juce::Colour(0xffffedb0) : juce::Colour(0xff70797c),
         lx - 2.0f, ly - 3.0f,
-        active ? juce::Colour(0xff9b642e) : juce::Colour(0xff252e35),
+        active ? juce::Colour(0xffbd762f) : juce::Colour(0xff252e35),
         lx + 2.0f, ly + 3.0f,
         true);
     g.setGradientFill(lamp);
-    g.fillEllipse(lx - 3.0f, ly - 3.0f, 6.0f, 6.0f);
+    g.fillEllipse(lx - 3.2f, ly - 3.2f, 6.4f, 6.4f);
 
-    g.setColour(ivory.withAlpha(highlighted ? 1.0f : 0.88f));
+    if (active)
+    {
+        g.setColour(ivory.withAlpha(0.95f));
+        g.fillEllipse(lx - 1.2f, ly - 2.0f, 1.8f, 1.5f);
+    }
+
+    // Switch label.
+    g.setColour(ivory.withAlpha(highlighted ? 1.0f : 0.92f));
     g.setFont(juce::Font(9.0f, juce::Font::bold));
     g.drawText(button.getButtonText(),
                29, 0, juce::jmax(20, button.getWidth() - 45),
                button.getHeight(),
                juce::Justification::centredLeft);
+
+    // Pressed-state visual feedback without changing switch behaviour.
+    if (down)
+    {
+        g.setColour(black.withAlpha(0.12f));
+        g.fillRoundedRectangle(b.reduced(2.0f), 3.0f);
+    }
 }
 
 PJESVCompAudioProcessorEditor::PJESVCompAudioProcessorEditor(
