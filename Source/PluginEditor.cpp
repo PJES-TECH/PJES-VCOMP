@@ -271,7 +271,7 @@ void VCompLookAndFeel::drawRotarySlider(
     juce::Slider&)
 {
     const float size = juce::jmin(
-        (float) width, (float) height) * 0.94f;
+        (float) width, (float) height) * 0.99f;
 
     const float cx = x + width * 0.5f;
     const float cy = y + height * 0.43f;
