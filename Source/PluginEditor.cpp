@@ -365,71 +365,179 @@ void PJESVCompAudioProcessorEditor::paint(juce::Graphics& g)
                118, 91, 259, 18,
                juce::Justification::centred);
 
-    // Meter scale.
-    const float meterLeft = 127.0f;
-    const float meterRight = 367.0f;
-    const float meterY = 163.0f;
+    // Traditional analogue gain-reduction meter.
+    const float meterCentreX = 247.5f;
+    const float meterCentreY = 194.0f;
 
-    g.setColour(juce::Colour(0xff777d7c));
-    g.drawLine(meterLeft, meterY, meterRight, meterY, 2.0f);
-
-    g.setFont(juce::Font(9.0f));
-    g.setColour(juce::Colour(0xffd1d1c8));
-
-    for (int db = 0; db >= -20; db -= 2)
-    {
-        const float x = meterLeft +
-            (static_cast<float>(-db) / 20.0f) *
-            (meterRight - meterLeft);
-
-        g.drawLine(x, meterY - 5.0f, x, meterY + 6.0f, 1.0f);
-
-        if (db % 4 == 0)
-        {
-            g.drawText(juce::String(db),
-                       static_cast<int>(x - 13.0f),
-                       174, 26, 13,
-                       juce::Justification::centred);
-        }
-    }
-
-    // Live GR and peak hold.
     const float gr = juce::jlimit(
         0.0f, 20.0f, audioProcessor.getGainReduction());
 
     const float peak = juce::jlimit(
         0.0f, 20.0f, audioProcessor.getPeakGainReduction());
 
-    const float liveX = meterLeft +
-        (gr / 20.0f) * (meterRight - meterLeft);
+    const float startAngle =
+        juce::MathConstants<float>::pi * 7.0f / 6.0f;
 
-    const float peakX = meterLeft +
-        (peak / 20.0f) * (meterRight - meterLeft);
+    const float endAngle =
+        juce::MathConstants<float>::pi * 11.0f / 6.0f;
+
+    auto angleForReduction = [&](float reduction)
+    {
+        return startAngle + (reduction / 20.0f)
+            * (endAngle - startAngle);
+    };
+
+    // Raised metallic meter housing.
+    const juce::Rectangle<float> meterHousing(
+        119.0f, 110.0f, 257.0f, 132.0f);
+
+    g.setColour(juce::Colour(0xff777d80));
+    g.fillRoundedRectangle(
+        meterHousing.translated(0.0f, 2.0f), 12.0f);
+
+    g.setColour(juce::Colour(0xffc7c9c5));
+    g.fillRoundedRectangle(meterHousing, 12.0f);
+
+    g.setColour(juce::Colour(0xff62696d));
+    g.drawRoundedRectangle(meterHousing, 12.0f, 2.0f);
+
+    // Ivory dial face.
+    const juce::Rectangle<float> dialFace(
+        124.0f, 114.0f, 247.0f, 123.0f);
+
+    g.setColour(juce::Colour(0xfff4f0df));
+    g.fillRoundedRectangle(dialFace, 9.0f);
+
+    g.setColour(juce::Colour(0xffb4aa94));
+    g.drawRoundedRectangle(dialFace, 9.0f, 1.0f);
+
+    // Graduated scale: 0 to -20 dB.
+    for (int db = 0; db <= 20; db += 2)
+    {
+        const float angle =
+            angleForReduction(static_cast<float>(db));
+
+        const float outerRadius = 67.0f;
+        const float innerRadius =
+            (db % 4 == 0) ? 55.0f : 60.0f;
+
+        const float x1 = meterCentreX
+            + std::cos(angle) * innerRadius;
+        const float y1 = meterCentreY
+            + std::sin(angle) * innerRadius;
+
+        const float x2 = meterCentreX
+            + std::cos(angle) * outerRadius;
+        const float y2 = meterCentreY
+            + std::sin(angle) * outerRadius;
+
+        g.setColour(juce::Colour(0xff292d2e));
+        g.drawLine(
+            x1, y1, x2, y2,
+            (db % 4 == 0) ? 1.6f : 0.9f);
+
+        if (db % 4 == 0)
+        {
+            const float labelRadius = 45.0f;
+
+            const float labelX = meterCentreX
+                + std::cos(angle) * labelRadius;
+
+            const float labelY = meterCentreY
+                + std::sin(angle) * labelRadius;
+
+            const juce::String label =
+                db == 0 ? "0" : "-" + juce::String(db);
+
+            g.setFont(juce::Font(9.0f, juce::Font::bold));
+            g.drawText(
+                label,
+                static_cast<int>(labelX - 12.0f),
+                static_cast<int>(labelY - 6.0f),
+                24, 13,
+                juce::Justification::centred);
+        }
+    }
+
+    // Peak-hold indicator.
+    const float peakAngle = angleForReduction(peak);
+
+    const float peakX = meterCentreX
+        + std::cos(peakAngle) * 70.0f;
+    const float peakY = meterCentreY
+        + std::sin(peakAngle) * 70.0f;
+
+    juce::Path peakMarker;
+    peakMarker.addTriangle(
+        peakX, peakY - 5.0f,
+        peakX - 4.0f, peakY + 3.0f,
+        peakX + 4.0f, peakY + 3.0f);
 
     g.setColour(orangeColour);
-    g.fillRoundedRectangle(
-        meterLeft, meterY - 3.0f,
-        juce::jmax(0.0f, liveX - meterLeft),
-        6.0f, 2.0f);
+    g.fillPath(peakMarker);
 
-    g.setColour(juce::Colour(0xffffc15a));
-    g.drawLine(peakX, meterY - 13.0f,
-               peakX, meterY + 12.0f, 2.0f);
+    // Moving analogue needle.
+    const float needleAngle = angleForReduction(gr);
+    const float needleLength = 64.0f;
 
-    // Numeric GR display.
+    const float needleX = meterCentreX
+        + std::cos(needleAngle) * needleLength;
+    const float needleY = meterCentreY
+        + std::sin(needleAngle) * needleLength;
+
+    g.setColour(juce::Colour(0xffa5a39a));
+    g.drawLine(
+        meterCentreX + 1.5f,
+        meterCentreY + 1.5f,
+        needleX + 1.5f,
+        needleY + 1.5f,
+        3.5f);
+
+    g.setColour(juce::Colour(0xff252525));
+    g.drawLine(
+        meterCentreX, meterCentreY,
+        needleX, needleY, 2.0f);
+
+    // Metallic centre pivot.
+    g.setColour(juce::Colour(0xff656b6c));
+    g.fillEllipse(
+        meterCentreX - 6.0f,
+        meterCentreY - 6.0f, 12.0f, 12.0f);
+
+    g.setColour(juce::Colour(0xffe4e5df));
+    g.fillEllipse(
+        meterCentreX - 3.0f,
+        meterCentreY - 3.0f, 6.0f, 6.0f);
+
+    // Subtle curved-glass highlight.
+    juce::Path glassReflection;
+    glassReflection.startNewSubPath(137.0f, 121.0f);
+    glassReflection.quadraticTo(
+        190.0f, 109.0f, 245.0f, 120.0f);
+
+    g.setColour(juce::Colours::white.withAlpha(0.22f));
+    g.strokePath(
+        glassReflection,
+        juce::PathStrokeType(3.0f));
+
+    // Digital live GR readout.
     g.setColour(juce::Colour(0xffffa34b));
-    g.setFont(juce::Font(24.0f, juce::Font::bold));
-    g.drawText("-" + juce::String(gr, 1) + " dB",
-               125, 199, 240, 35,
-               juce::Justification::centred);
+    g.setFont(juce::Font(20.0f, juce::Font::bold));
+    g.drawText(
+        "-" + juce::String(gr, 1) + " dB",
+        170, 210, 155, 25,
+        juce::Justification::centred);
 
     // Meter status.
     g.setColour(juce::Colour(0xffd5d5cb));
     g.setFont(juce::Font(9.0f));
-    g.drawText("LIVE GR", 122, 235, 90, 13,
-               juce::Justification::centredLeft);
-    g.drawText("PEAK HOLD", 280, 235, 90, 13,
-               juce::Justification::centredRight);
+    g.drawText(
+        "LIVE GR", 122, 235, 90, 13,
+        juce::Justification::centredLeft);
+
+    g.drawText(
+        "PEAK HOLD", 280, 235, 90, 13,
+        juce::Justification::centredRight);
 
     // Live stereo input and output numerical readouts.
     const float inputL = audioProcessor.getInputLevelDb(0);
