@@ -380,6 +380,11 @@ void PJESVCompAudioProcessor::setStateInformation(
     }
 }
 
+juce::AudioProcessorEditor* PJESVCompAudioProcessor::createEditor()
+{
+    return new PJESVCompAudioProcessorEditor(*this);
+}
+
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
     return new PJESVCompAudioProcessor();
