@@ -996,17 +996,33 @@ void PJESVCompAudioProcessorEditor::paint(juce::Graphics& g)
        g.fillEllipse(point.x - 1.0f, point.y - 1.0f, 2.0f, 2.0f);
    }
 
-   // Warm ivory instrument dial.
-   const juce::Rectangle<float> dialFace(
-       124.0f, 114.0f, 247.0f, 126.0f);
+   // Warm internally illuminated champagne instrument dial.
+  const juce::Rectangle<float> dialFace(
+      124.0f, 114.0f, 247.0f, 126.0f);
 
-   g.setColour(juce::Colour(0xfffff9e9));
-   g.fillRoundedRectangle(dialFace, 8.0f);
+  juce::ColourGradient dialGlow(
+      juce::Colour(0xfffff9e9),
+      meterCentreX, 165.0f,
+      juce::Colour(0xffd8bd86),
+      meterCentreX, 241.0f,
+      true);
 
-   g.setColour(juce::Colour(0xffb7ad98));
-   g.drawRoundedRectangle(dialFace, 8.0f, 1.2f);
+  g.setGradientFill(dialGlow);
+  g.fillRoundedRectangle(dialFace, 8.0f);
 
-   // Upper semicircular scale: 0 to -20 dB.
+  // Soft internal amber illumination near the lower dial edge.
+  g.setColour(juce::Colour(0xffffc875).withAlpha(0.13f));
+  g.drawRoundedRectangle(
+      dialFace.reduced(2.0f), 7.0f, 3.0f);
+
+  g.setColour(juce::Colour(0xfffff2d0).withAlpha(0.55f));
+  g.drawRoundedRectangle(
+      dialFace.reduced(3.5f), 6.0f, 0.8f);
+
+  g.setColour(juce::Colour(0xffb7ad98));
+  g.drawRoundedRectangle(dialFace, 8.0f, 1.2f);
+
+  // Upper semicircular scale: 0 to -20 dB.
    for (int db = 0; db <= 20; db += 1)
    {
        const float angle = angleForReduction(
@@ -1072,26 +1088,78 @@ void PJESVCompAudioProcessorEditor::paint(juce::Graphics& g)
    g.setColour(juce::Colour(0xffffb34e));
    g.fillEllipse(peakX - 3.2f, peakY - 3.2f, 6.4f, 6.4f);
 
-   // Precision moving needle and shadow.
-   const float needleAngle = angleForReduction(gr);
-   const float needleLength = 59.0f;
+   // Precision tapered metallic needle and soft shadow.
+  const float needleAngle = angleForReduction(gr);
+  const float needleLength = 59.0f;
 
-   const float needleX = meterCentreX
-       + std::cos(needleAngle) * needleLength;
-   const float needleY = meterCentreY
-       + std::sin(needleAngle) * needleLength;
+  const float needleX = meterCentreX
+      + std::cos(needleAngle) * needleLength;
+  const float needleY = meterCentreY
+      + std::sin(needleAngle) * needleLength;
 
-   g.setColour(juce::Colour(0xffa7a397));
-   g.drawLine(
-       meterCentreX + 1.5f, meterCentreY + 1.5f,
-       needleX + 1.5f, needleY + 1.5f, 4.0f);
+  const float needleBase = 7.0f;
+  const float needleHalfWidth = 1.25f;
 
-   g.setColour(juce::Colour(0xff202426));
-   g.drawLine(
-       meterCentreX, meterCentreY,
-       needleX, needleY, 2.2f);
+  const float dirX = std::cos(needleAngle);
+  const float dirY = std::sin(needleAngle);
+  const float perpX = -dirY;
+  const float perpY = dirX;
 
-   // Needle pivot.
+  // A fine triangular profile creates a sharp instrument needle.
+  juce::Path needle;
+
+  needle.startNewSubPath(
+      meterCentreX + dirX * needleBase
+          + perpX * needleHalfWidth,
+      meterCentreY + dirY * needleBase
+          + perpY * needleHalfWidth);
+
+  needle.lineTo(
+      meterCentreX + dirX * needleBase
+          - perpX * needleHalfWidth,
+      meterCentreY + dirY * needleBase
+          - perpY * needleHalfWidth);
+
+  needle.lineTo(needleX, needleY);
+  needle.closeSubPath();
+
+  // Subtle offset shadow beneath the needle.
+  g.setColour(juce::Colour(0xff493d2c).withAlpha(0.48f));
+  g.fillPath(
+      needle,
+      juce::AffineTransform::translation(1.2f, 1.5f));
+
+  // Brushed metallic needle body.
+  juce::ColourGradient needleMetal(
+      juce::Colour(0xff252a2c),
+      meterCentreX + perpX * needleHalfWidth,
+      meterCentreY + perpY * needleHalfWidth,
+      juce::Colour(0xffb8b8ad),
+      meterCentreX - perpX * needleHalfWidth,
+      meterCentreY - perpY * needleHalfWidth,
+      false);
+
+  g.setGradientFill(needleMetal);
+  g.fillPath(needle);
+
+  // Fine reflective edge for precision definition.
+  juce::Path needleHighlight;
+  needleHighlight.startNewSubPath(
+      meterCentreX + dirX * (needleBase + 0.5f)
+          + perpX * 0.35f,
+      meterCentreY + dirY * (needleBase + 0.5f)
+          + perpY * 0.35f);
+
+  needleHighlight.lineTo(
+      needleX - dirX * 1.0f + perpX * 0.08f,
+      needleY - dirY * 1.0f + perpY * 0.08f);
+
+  g.setColour(juce::Colour(0xfffff1cc).withAlpha(0.9f));
+  g.strokePath(
+      needleHighlight,
+      juce::PathStrokeType(0.55f));
+
+  // Needle pivot.
    g.setColour(juce::Colour(0xff555c60));
    g.fillEllipse(
        meterCentreX - 7.0f, meterCentreY - 7.0f, 14.0f, 14.0f);
