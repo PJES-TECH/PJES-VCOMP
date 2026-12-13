@@ -40,78 +40,116 @@ void VCompLookAndFeel::drawLinearSlider(
     float sliderPos, float, float,
     juce::Slider::SliderStyle style, juce::Slider&)
 {
-    const auto blue = juce::Colour(0xff315e83);
-    const auto rail = juce::Colour(0xff777d80);
-    const auto metal = juce::Colour(0xffd8d9d5);
-    const auto orange = juce::Colour(0xffd77b32);
+    const bool vertical = style == juce::Slider::LinearVertical;
+    const float cx = x + width * 0.5f;
+    const float cy = y + height * 0.5f;
 
-    if (style == juce::Slider::LinearVertical)
+    const juce::Colour silver  (0xffc8c9c5);
+    const juce::Colour bright  (0xfff0eee5);
+    const juce::Colour charcoal(0xff252b30);
+    const juce::Colour groove  (0xff11171c);
+    const juce::Colour gold    (0xffc49a55);
+
+    if (vertical)
     {
-        const float centreX = x + width * 0.5f;
-        const float top = static_cast<float>(y) + 5.0f;
-        const float bottom = static_cast<float>(y + height) - 5.0f;
+        const float top = y + 13.0f;
+        const float bottom = y + height - 13.0f;
+        const float trackX = cx - 5.0f;
 
-        g.setColour(rail);
-        g.fillRoundedRectangle(
-            centreX - 4.0f, top, 8.0f,
-            bottom - top, 4.0f);
+        // Recessed metal track.
+        g.setColour(juce::Colour(0xff777d80));
+        g.fillRoundedRectangle(trackX - 3.0f, top - 2.0f,
+                               16.0f, bottom - top + 4.0f, 5.0f);
+        g.setColour(groove);
+        g.fillRoundedRectangle(trackX, top, 10.0f,
+                               bottom - top, 4.0f);
 
-        g.setColour(blue);
-        g.fillRoundedRectangle(
-            centreX - 2.0f, sliderPos, 4.0f,
-            juce::jmax(0.0f, bottom - sliderPos), 2.0f);
+        // Graduated scale.
+        for (int i = 0; i <= 10; ++i)
+        {
+            const float ty = top + (bottom - top) * i / 10.0f;
+            const float length = (i % 2 == 0) ? 9.0f : 5.0f;
+            g.setColour(i % 2 == 0 ? bright.withAlpha(0.85f)
+                                   : silver.withAlpha(0.55f));
+            g.drawLine(cx - 17.0f, ty, cx - 17.0f + length, ty, 1.0f);
+            g.drawLine(cx + 17.0f - length, ty, cx + 17.0f, ty, 1.0f);
+        }
 
-        const juce::Rectangle<float> handle(
-            centreX - width * 0.31f,
-            sliderPos - 9.0f,
-            width * 0.62f, 18.0f);
+        // Champagne-gold position indicator.
+        g.setColour(gold);
+        g.fillRoundedRectangle(cx - 1.0f, top, 2.0f,
+                               juce::jlimit(0.0f, bottom - top,
+                                            sliderPos - top), 1.0f);
 
-        g.setColour(juce::Colour(0xff8d918f));
-        g.fillRoundedRectangle(handle.translated(0.0f, 1.5f), 4.0f);
+        // Solid machined fader cap.
+        const float capY = juce::jlimit(top, bottom, sliderPos);
+        juce::Rectangle<float> cap(cx - 15.0f, capY - 10.0f,
+                                   30.0f, 20.0f);
 
-        g.setColour(metal);
-        g.fillRoundedRectangle(handle, 4.0f);
+        g.setColour(juce::Colour(0xff111518));
+        g.fillRoundedRectangle(cap.translated(0.0f, 2.0f), 4.0f);
 
-        g.setColour(orange);
-        g.fillRoundedRectangle(
-            handle.reduced(5.0f, 7.0f), 2.0f);
+        g.setColour(juce::Colour(0xff737b7e));
+        g.fillRoundedRectangle(cap, 4.0f);
 
-        g.setColour(juce::Colour(0xff777b7a));
-        g.drawRoundedRectangle(handle, 4.0f, 1.0f);
+        g.setColour(silver);
+        g.drawRoundedRectangle(cap.reduced(1.0f), 3.0f, 1.0f);
+
+        g.setColour(juce::Colour(0xffe8e7df));
+        g.drawLine(cap.getX() + 4.0f, cap.getY() + 3.0f,
+                   cap.getRight() - 4.0f, cap.getY() + 3.0f, 1.0f);
+
+        g.setColour(gold);
+        g.fillRoundedRectangle(cap.getCentreX() - 1.5f,
+                               cap.getY() + 5.0f, 3.0f, 10.0f, 1.0f);
     }
     else
     {
-        const float centreY = y + height * 0.5f;
-        const float left = static_cast<float>(x) + 5.0f;
-        const float right = static_cast<float>(x + width) - 5.0f;
+        const float left = x + 12.0f;
+        const float right = x + width - 12.0f;
+        const float trackY = cy;
 
-        g.setColour(rail);
-        g.fillRoundedRectangle(
-            left, centreY - 3.0f,
-            right - left, 6.0f, 3.0f);
+        g.setColour(juce::Colour(0xff777d80));
+        g.fillRoundedRectangle(left - 2.0f, trackY - 6.0f,
+                               right - left + 4.0f, 12.0f, 5.0f);
 
-        g.setColour(blue);
-        g.fillRoundedRectangle(
-            left, centreY - 2.0f,
-            juce::jmax(0.0f, sliderPos - left),
-            4.0f, 2.0f);
+        g.setColour(groove);
+        g.fillRoundedRectangle(left, trackY - 3.0f,
+                               right - left, 6.0f, 3.0f);
 
-        const juce::Rectangle<float> handle(
-            sliderPos - 7.0f,
-            centreY - 10.0f,
-            14.0f, 20.0f);
+        for (int i = 0; i <= 10; ++i)
+        {
+            const float tx = left + (right - left) * i / 10.0f;
+            const float length = (i % 2 == 0) ? 8.0f : 4.0f;
+            g.setColour(i % 2 == 0 ? bright.withAlpha(0.85f)
+                                   : silver.withAlpha(0.55f));
+            g.drawLine(tx, trackY - 15.0f, tx, trackY - 15.0f + length, 1.0f);
+        }
 
-        g.setColour(juce::Colour(0xff8d918f));
-        g.fillRoundedRectangle(handle.translated(1.0f, 1.0f), 4.0f);
+        const float capX = juce::jlimit(left, right, sliderPos);
+        g.setColour(gold);
+        g.fillRoundedRectangle(left, trackY - 1.0f,
+                               juce::jmax(0.0f, capX - left), 2.0f, 1.0f);
 
-        g.setColour(metal);
-        g.fillRoundedRectangle(handle, 4.0f);
+        juce::Rectangle<float> cap(capX - 10.0f, trackY - 13.0f,
+                                   20.0f, 26.0f);
 
-        g.setColour(orange);
-        g.fillRoundedRectangle(handle.reduced(5.0f, 3.0f), 2.0f);
+        g.setColour(juce::Colour(0xff111518));
+        g.fillRoundedRectangle(cap.translated(0.0f, 2.0f), 4.0f);
 
-        g.setColour(juce::Colour(0xff777b7a));
-        g.drawRoundedRectangle(handle, 4.0f, 1.0f);
+        g.setColour(juce::Colour(0xff737b7e));
+        g.fillRoundedRectangle(cap, 4.0f);
+
+        g.setColour(silver);
+        g.drawRoundedRectangle(cap.reduced(1.0f), 3.0f, 1.0f);
+
+        g.setColour(juce::Colour(0xffe8e7df));
+        g.drawLine(cap.getX() + 3.0f, cap.getY() + 4.0f,
+                   cap.getX() + 3.0f, cap.getBottom() - 4.0f, 1.0f);
+
+        g.setColour(gold);
+        g.fillRoundedRectangle(cap.getCentreX() - 1.5f,
+                               cap.getCentreY() - 5.0f, 3.0f, 10.0f, 1.0f);
     }
 }
 
@@ -120,110 +158,168 @@ void VCompLookAndFeel::drawRotarySlider(
     float position, float startAngle, float endAngle,
     juce::Slider&)
 {
-    const float size = juce::jmin(
-        static_cast<float>(width),
-        static_cast<float>(height)) - 12.0f;
+    const juce::Colour silver  (0xffc6c8c5);
+    const juce::Colour bright  (0xfff1efe6);
+    const juce::Colour charcoal(0xff252b30);
+    const juce::Colour darkFace(0xff171d22);
+    const juce::Colour gold    (0xffc49a55);
 
-    const float diameter = juce::jmax(18.0f, size);
-    const float centreX = x + width * 0.5f;
-    const float centreY = y + height * 0.5f;
+    const float diameter = juce::jmax(
+        24.0f, juce::jmin(static_cast<float>(width) - 20.0f,
+                          static_cast<float>(height) - 22.0f));
     const float radius = diameter * 0.5f;
+    const float cx = x + width * 0.5f;
+    const float cy = y + height * 0.5f;
 
-    const auto metal = juce::Colour(0xffd7d9d6);
-    const auto dark = juce::Colour(0xff555d62);
-    const auto blue = juce::Colour(0xff315e83);
-    const auto orange = juce::Colour(0xffd77b32);
+    // Machined outer bezel and dark shadow.
+    juce::Rectangle<float> outer(cx - radius, cy - radius,
+                                 diameter, diameter);
+    g.setColour(juce::Colour(0xff111518));
+    g.fillEllipse(outer.translated(0.0f, 2.0f));
 
-    juce::Path backgroundArc;
-    backgroundArc.addCentredArc(
-        centreX, centreY, radius + 3.0f, radius + 3.0f,
-        0.0f, startAngle, endAngle, true);
+    g.setColour(juce::Colour(0xff747b7e));
+    g.fillEllipse(outer);
 
-    g.setColour(juce::Colour(0xffb5b7b3));
-    g.strokePath(
-        backgroundArc,
-        juce::PathStrokeType(3.0f));
+    g.setColour(bright);
+    g.drawEllipse(outer.reduced(1.0f), 1.2f);
 
-    const float angle = startAngle +
-        position * (endAngle - startAngle);
+    g.setColour(juce::Colour(0xff9da2a1));
+    g.drawEllipse(outer.reduced(3.0f), 1.0f);
 
-    juce::Path valueArc;
-    valueArc.addCentredArc(
-        centreX, centreY, radius + 3.0f, radius + 3.0f,
-        0.0f, startAngle, angle, true);
+    // Recessed charcoal knob face.
+    juce::Rectangle<float> face(cx - radius + 5.0f, cy - radius + 5.0f,
+                                diameter - 10.0f, diameter - 10.0f);
+    g.setColour(charcoal);
+    g.fillEllipse(face);
 
-    g.setColour(orange);
-    g.strokePath(
-        valueArc,
-        juce::PathStrokeType(3.0f));
+    g.setColour(darkFace);
+    g.fillEllipse(face.reduced(2.0f));
 
-    juce::Rectangle<float> knob(
-        centreX - radius + 4.0f,
-        centreY - radius + 4.0f,
-        diameter - 8.0f,
-        diameter - 8.0f);
+    g.setColour(juce::Colour(0xff596166));
+    g.drawEllipse(face.reduced(2.0f), 1.0f);
 
-    g.setColour(juce::Colour(0xffa6aaa7));
-    g.fillEllipse(knob.translated(0.0f, 2.0f));
+    // Engraved calibration marks.
+    const int tickCount = 21;
+    const float tickOuter = radius - 5.0f;
+    const float tickInner = radius - 10.0f;
 
-    g.setColour(metal);
-    g.fillEllipse(knob);
+    for (int i = 0; i < tickCount; ++i)
+    {
+        const float proportion = static_cast<float>(i) / (tickCount - 1);
+        const float angle = startAngle + proportion * (endAngle - startAngle);
+        const bool major = (i % 2 == 0);
+        const float inner = major ? tickInner - 1.5f : tickInner;
 
-    g.setColour(dark);
-    g.drawEllipse(knob, 1.2f);
+        const float x1 = cx + std::cos(angle) * inner;
+        const float y1 = cy + std::sin(angle) * inner;
+        const float x2 = cx + std::cos(angle) * tickOuter;
+        const float y2 = cy + std::sin(angle) * tickOuter;
 
-    const float pointerLength = radius * 0.63f;
-    const float pointerX = centreX +
-        std::sin(angle) * pointerLength;
-    const float pointerY = centreY -
-        std::cos(angle) * pointerLength;
+        g.setColour(major ? bright : silver.withAlpha(0.65f));
+        g.drawLine(x1, y1, x2, y2, major ? 1.5f : 1.0f);
+    }
 
-    g.setColour(blue);
-    g.drawLine(
-        centreX, centreY, pointerX, pointerY, 2.5f);
+    // Active arc.
+    juce::Path activeArc;
+    activeArc.addCentredArc(cx, cy, radius - 2.5f, radius - 2.5f,
+                            0.0f, startAngle,
+                            startAngle + position * (endAngle - startAngle),
+                            true);
+    g.setColour(gold);
+    g.strokePath(activeArc, juce::PathStrokeType(2.2f));
 
-    g.setColour(orange);
-    g.fillEllipse(
-        centreX - 3.0f, centreY - 3.0f, 6.0f, 6.0f);
+    // Precision metallic pointer.
+    const float angle = startAngle + position * (endAngle - startAngle);
+    const float pointerLength = radius - 15.0f;
+    const float px = cx + std::cos(angle) * pointerLength;
+    const float py = cy + std::sin(angle) * pointerLength;
+
+    g.setColour(juce::Colour(0xff080c0f));
+    g.drawLine(cx + 1.0f, cy + 1.0f, px + 1.0f, py + 1.0f, 3.8f);
+
+    g.setColour(bright);
+    g.drawLine(cx, cy, px, py, 2.8f);
+
+    g.setColour(gold);
+    g.drawLine(cx, cy, px, py, 1.0f);
+
+    // Central metal pivot.
+    g.setColour(juce::Colour(0xff858d8f));
+    g.fillEllipse(cx - 5.0f, cy - 5.0f, 10.0f, 10.0f);
+
+    g.setColour(bright);
+    g.drawEllipse(cx - 4.0f, cy - 4.0f, 8.0f, 8.0f, 1.0f);
+
+    g.setColour(gold);
+    g.fillEllipse(cx - 1.5f, cy - 1.5f, 3.0f, 3.0f);
 }
 
 void VCompLookAndFeel::drawToggleButton(
     juce::Graphics& g, juce::ToggleButton& button,
     bool highlighted, bool pressed)
 {
-    auto bounds = button.getLocalBounds().toFloat().reduced(3.0f);
     const bool active = button.getToggleState();
+    const auto bounds = button.getLocalBounds().toFloat().reduced(2.0f);
 
-    const auto dark = juce::Colour(0xff252b30);
-    const auto metal = juce::Colour(0xffd5d7d2);
-    const auto blue = juce::Colour(0xff315e83);
-    const auto orange = juce::Colour(0xffd77b32);
+    const juce::Colour silver(0xffaeb4b4);
+    const juce::Colour charcoal(0xff252b30);
+    const juce::Colour gold(0xffc49a55);
+    const juce::Colour ivory(0xfff1efe6);
 
-    g.setColour(juce::Colour(0xffa6a8a2));
-    g.fillRoundedRectangle(bounds.translated(0.0f, 1.5f), 5.0f);
+    // Recessed hardware switch housing.
+    g.setColour(juce::Colour(0xff101519));
+    g.fillRoundedRectangle(bounds.translated(0.0f, 2.0f), 5.0f);
 
-    g.setColour(active ? blue : metal);
+    g.setColour(juce::Colour(0xff697174));
     g.fillRoundedRectangle(bounds, 5.0f);
 
-    g.setColour(active ? orange : juce::Colour(0xff858b8d));
-    g.fillRoundedRectangle(
-        bounds.withWidth(7.0f).reduced(1.5f), 2.0f);
+    auto inner = bounds.reduced(2.0f);
+    g.setColour(charcoal);
+    g.fillRoundedRectangle(inner, 4.0f);
 
-    g.setColour(active ? juce::Colours::white : dark);
-    g.setFont(juce::Font(10.0f, juce::Font::bold));
-    g.drawText(
-        button.getButtonText(),
-        bounds.toNearestInt().withTrimmedLeft(8),
-        juce::Justification::centred);
+    g.setColour(silver.withAlpha(0.8f));
+    g.drawRoundedRectangle(inner, 4.0f, 1.0f);
 
-    if (highlighted || pressed)
+    // Illuminated status window.
+    juce::Rectangle<float> indicator(
+        inner.getX() + 6.0f, inner.getCentreY() - 5.0f, 10.0f, 10.0f);
+
+    g.setColour(juce::Colour(0xff080d10));
+    g.fillEllipse(indicator.expanded(2.0f));
+
+    if (active)
     {
-        g.setColour(juce::Colours::white.withAlpha(0.12f));
-        g.fillRoundedRectangle(bounds, 5.0f);
+        g.setColour(gold.withAlpha(0.22f));
+        g.fillEllipse(indicator.expanded(5.0f));
+
+        g.setColour(gold);
+        g.fillEllipse(indicator);
+
+        g.setColour(ivory.withAlpha(0.85f));
+        g.fillEllipse(indicator.reduced(3.0f));
+    }
+    else
+    {
+        g.setColour(juce::Colour(0xff697174));
+        g.fillEllipse(indicator);
+        g.setColour(juce::Colour(0xff30383c));
+        g.fillEllipse(indicator.reduced(2.0f));
     }
 
-    g.setColour(dark.withAlpha(0.65f));
-    g.drawRoundedRectangle(bounds, 5.0f, 1.0f);
+    if (pressed)
+        g.setColour(gold.withAlpha(0.18f));
+    else if (highlighted)
+        g.setColour(ivory.withAlpha(0.06f));
+    else
+        g.setColour(juce::Colours::transparentBlack);
+
+    g.fillRoundedRectangle(inner, 4.0f);
+
+    g.setColour(active ? ivory : silver);
+    g.setFont(juce::Font(11.0f, juce::Font::bold));
+    g.drawFittedText(button.getButtonText(),
+                     inner.toNearestInt().reduced(18, 0),
+                     juce::Justification::centred, 1);
 }
 
 
