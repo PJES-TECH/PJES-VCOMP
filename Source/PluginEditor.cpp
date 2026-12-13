@@ -50,8 +50,22 @@ void VCompLookAndFeel::drawLinearSlider(
     const juce::Colour deep   (0xff111a22);
     const juce::Colour steel  (0xff64717a);
     const juce::Colour silver (0xffd2d4cf);
-    const juce::Colour gold   (0xffc9a66d);
+    const juce::Colour gold   (0xffd6ae70);
     const juce::Colour ivory  (0xfff1eadb);
+
+    // Layered champagne illumination around the moving control.
+    auto drawGlow = [&g, gold](juce::Rectangle<float> bounds)
+    {
+        for (int i = 5; i >= 1; --i)
+        {
+            const float expansion = static_cast<float>(i) * 2.0f;
+            g.setColour(gold.withAlpha(0.025f * (6 - i)));
+            g.drawRoundedRectangle(
+                bounds.expanded(expansion),
+                5.0f + expansion * 0.35f,
+                2.0f);
+        }
+    };
 
     if (vertical)
     {
@@ -59,38 +73,51 @@ void VCompLookAndFeel::drawLinearSlider(
         const float channelX = cx - channelW * 0.5f;
         const float top = y + 8.0f;
         const float bottom = y + height - 8.0f;
+        const float trackHeight = bottom - top;
 
-        // Deep machined channel and stepped metal surround.
+        // Deep recessed mounting cavity.
         g.setColour(black);
-        g.fillRoundedRectangle(channelX - 7.0f, top - 2.0f,
-                               channelW + 14.0f, bottom - top + 4.0f, 5.0f);
+        g.fillRoundedRectangle(channelX - 8.0f, top - 3.0f,
+                               channelW + 16.0f, trackHeight + 6.0f, 5.0f);
 
-        juce::ColourGradient rail(
-            juce::Colour(0xffd0d2cd), channelX - 5.0f, top,
-            juce::Colour(0xff333e46), channelX + channelW + 5.0f, top,
+        // Machined metal outer surround.
+        juce::ColourGradient surround(
+            juce::Colour(0xffe0ded4), channelX - 6.0f, top,
+            juce::Colour(0xff343f47), channelX + channelW + 6.0f, top,
             false);
-        g.setGradientFill(rail);
+        g.setGradientFill(surround);
         g.fillRoundedRectangle(channelX - 5.0f, top,
-                               channelW + 10.0f, bottom - top, 4.0f);
+                               channelW + 10.0f, trackHeight, 4.0f);
 
-        g.setColour(juce::Colour(0xff101820));
+        // Recessed black channel.
+        g.setColour(juce::Colour(0xff17212a));
         g.fillRoundedRectangle(channelX - 2.0f, top + 3.0f,
-                               channelW + 4.0f, bottom - top - 6.0f, 3.0f);
+                               channelW + 4.0f, trackHeight - 6.0f, 3.0f);
 
-        g.setColour(juce::Colour(0xff080d12));
+        g.setColour(juce::Colour(0xff05090d));
         g.fillRoundedRectangle(channelX + 4.0f, top + 5.0f,
-                               channelW - 8.0f, bottom - top - 10.0f, 2.0f);
+                               channelW - 8.0f, trackHeight - 10.0f, 2.0f);
 
-        // Fine engraved graduations.
+        // Warm illuminated travel path.
+        g.setColour(gold.withAlpha(0.10f));
+        g.drawLine(cx, top + 5.0f, cx, bottom - 5.0f, 7.0f);
+
+        g.setColour(gold.withAlpha(0.24f));
+        g.drawLine(cx, sliderPos, bottom - 5.0f, 2.5f);
+
+        g.setColour(ivory.withAlpha(0.48f));
+        g.drawLine(cx, sliderPos, bottom - 5.0f, 0.8f);
+
+        // Engraved graduations.
         for (int i = 0; i <= 20; ++i)
         {
             const float yy = top + 5.0f +
-                (bottom - top - 10.0f) * (float)i / 20.0f;
+                (trackHeight - 10.0f) * static_cast<float>(i) / 20.0f;
             const bool major = (i % 5 == 0);
             const float length = major ? 9.0f : 5.0f;
 
-            g.setColour(major ? silver.withAlpha(0.75f)
-                              : steel.withAlpha(0.65f));
+            g.setColour(major ? silver.withAlpha(0.82f)
+                              : steel.withAlpha(0.70f));
             g.drawLine(channelX - length - 2.0f, yy,
                        channelX - 3.0f, yy, major ? 1.0f : 0.6f);
             g.drawLine(channelX + channelW + 3.0f, yy,
@@ -98,47 +125,62 @@ void VCompLookAndFeel::drawLinearSlider(
                        major ? 1.0f : 0.6f);
         }
 
-        // Champagne position indicator.
-        g.setColour(gold.withAlpha(0.9f));
-        g.drawLine(cx, sliderPos, cx, bottom - 1.0f, 1.5f);
-
-        // Substantial ribbed aluminium fader cap.
+        // Fader cap dimensions.
         const float capW = width - 12.0f;
         const float capH = 31.0f;
         const float capX = x + 6.0f;
         const float capY = sliderPos - capH * 0.5f;
+        const juce::Rectangle<float> capBounds(capX, capY, capW, capH);
 
-        g.setColour(black.withAlpha(0.8f));
+        // Soft illuminated halo follows the fader cap.
+        drawGlow(capBounds);
+
+        // Deep contact shadow.
+        g.setColour(black.withAlpha(0.95f));
         g.fillRoundedRectangle(capX + 2.0f, capY + 3.0f,
-                               capW, capH, 4.0f);
+                               capW, capH, 5.0f);
 
+        // Raised metal body with directional brushed finish.
         juce::ColourGradient cap(
-            juce::Colour(0xfff0eee7), capX, capY,
-            juce::Colour(0xff59656c), capX, capY + capH,
+            juce::Colour(0xfffffdf4), capX, capY,
+            juce::Colour(0xff626d74), capX, capY + capH,
             false);
+        cap.addColour(0.28, juce::Colour(0xffd9d9d0));
+        cap.addColour(0.55, juce::Colour(0xffa3aaa9));
         g.setGradientFill(cap);
-        g.fillRoundedRectangle(capX, capY, capW, capH, 4.0f);
+        g.fillRoundedRectangle(capBounds, 5.0f);
 
-        g.setColour(juce::Colour(0xffe2e1d9));
-        g.drawRoundedRectangle(capX + 1.0f, capY + 1.0f,
-                               capW - 2.0f, capH - 2.0f, 3.0f, 0.8f);
+        // Dark machined edge and bright bevel.
+        g.setColour(juce::Colour(0xff35414a));
+        g.drawRoundedRectangle(capBounds, 5.0f, 1.2f);
 
-        g.setColour(juce::Colour(0xff53616a));
-        g.drawLine(capX + 5.0f, capY + 6.0f,
-                   capX + capW - 5.0f, capY + 6.0f, 0.8f);
-        g.drawLine(capX + 5.0f, capY + capH - 6.0f,
-                   capX + capW - 5.0f, capY + capH - 6.0f, 0.8f);
+        g.setColour(ivory.withAlpha(0.95f));
+        g.drawLine(capX + 5.0f, capY + 2.0f,
+                   capX + capW - 5.0f, capY + 2.0f, 1.0f);
 
-        for (int i = 0; i < 5; ++i)
+        g.setColour(juce::Colour(0xff7d898d));
+        g.drawLine(capX + 5.0f, capY + capH - 2.0f,
+                   capX + capW - 5.0f, capY + capH - 2.0f, 1.0f);
+
+        // Fine horizontal machining and grip grooves.
+        for (int i = 0; i < 7; ++i)
         {
-            const float yy = capY + 10.0f + i * 2.5f;
-            g.setColour(i == 2 ? gold : juce::Colour(0xff7c8587));
-            g.drawLine(capX + 9.0f, yy, capX + capW - 9.0f, yy, 0.75f);
+            const float yy = capY + 9.0f + i * 2.0f;
+            g.setColour(i == 3 ? gold.withAlpha(0.95f)
+                               : juce::Colour(0xff68757b).withAlpha(0.85f));
+            g.drawLine(capX + 9.0f, yy,
+                       capX + capW - 9.0f, yy, 0.8f);
         }
 
-        g.setColour(ivory.withAlpha(0.8f));
-        g.drawLine(capX + 5.0f, capY + 3.0f,
-                   capX + capW - 5.0f, capY + 3.0f, 0.7f);
+        // Illuminated central position marker.
+        g.setColour(gold.withAlpha(0.22f));
+        g.drawLine(cx, capY + 4.0f, cx, capY + capH - 4.0f, 5.0f);
+
+        g.setColour(ivory);
+        g.drawLine(cx, capY + 5.0f, cx, capY + capH - 5.0f, 1.2f);
+
+        g.setColour(gold);
+        g.fillEllipse(cx - 2.0f, sliderPos - 2.0f, 4.0f, 4.0f);
     }
     else
     {
@@ -147,13 +189,14 @@ void VCompLookAndFeel::drawLinearSlider(
         const float left = x + 5.0f;
         const float right = x + width - 5.0f;
 
+        // Recessed horizontal track.
         g.setColour(black);
-        g.fillRoundedRectangle(left, channelY - 5.0f,
-                               right - left, channelH + 10.0f, 4.0f);
+        g.fillRoundedRectangle(left, channelY - 6.0f,
+                               right - left, channelH + 12.0f, 5.0f);
 
         juce::ColourGradient rail(
-            juce::Colour(0xffc5c9c5), left, channelY,
-            juce::Colour(0xff39454d), left, channelY + channelH,
+            juce::Colour(0xffd8d8d0), left, channelY,
+            juce::Colour(0xff35414a), left, channelY + channelH,
             false);
         g.setGradientFill(rail);
         g.fillRoundedRectangle(left + 2.0f, channelY,
@@ -163,35 +206,62 @@ void VCompLookAndFeel::drawLinearSlider(
         g.fillRoundedRectangle(left + 5.0f, channelY + 3.0f,
                                right - left - 10.0f, channelH - 6.0f, 2.0f);
 
-        g.setColour(gold);
-        g.drawLine(left + 5.0f, cy, sliderPos, cy, 1.5f);
+        // Illuminated travel line.
+        g.setColour(gold.withAlpha(0.12f));
+        g.drawLine(left + 5.0f, cy, right - 5.0f, cy, 7.0f);
 
+        g.setColour(gold.withAlpha(0.32f));
+        g.drawLine(left + 5.0f, cy, sliderPos, cy, 2.5f);
+
+        g.setColour(ivory.withAlpha(0.55f));
+        g.drawLine(left + 5.0f, cy, sliderPos, cy, 0.8f);
+
+        // Machined horizontal fader cap.
         const float capW = 29.0f;
         const float capH = height - 12.0f;
         const float capX = sliderPos - capW * 0.5f;
         const float capY = y + 6.0f;
+        const juce::Rectangle<float> capBounds(capX, capY, capW, capH);
 
-        g.setColour(black.withAlpha(0.8f));
-        g.fillRoundedRectangle(capX + 2.0f, capY + 2.0f,
-                               capW, capH, 4.0f);
+        drawGlow(capBounds);
+
+        g.setColour(black.withAlpha(0.95f));
+        g.fillRoundedRectangle(capX + 2.0f, capY + 2.5f,
+                               capW, capH, 5.0f);
 
         juce::ColourGradient cap(
-            juce::Colour(0xfff0eee7), capX, capY,
-            juce::Colour(0xff59656c), capX + capW, capY,
+            juce::Colour(0xfffffdf4), capX, capY,
+            juce::Colour(0xff59666e), capX + capW, capY,
             false);
+        cap.addColour(0.28, juce::Colour(0xffd9d9d0));
+        cap.addColour(0.52, juce::Colour(0xffa2aaa9));
         g.setGradientFill(cap);
-        g.fillRoundedRectangle(capX, capY, capW, capH, 4.0f);
+        g.fillRoundedRectangle(capBounds, 5.0f);
 
-        g.setColour(juce::Colour(0xff59656c));
-        g.drawRoundedRectangle(capX + 1.0f, capY + 1.0f,
-                               capW - 2.0f, capH - 2.0f, 3.0f, 0.8f);
+        g.setColour(juce::Colour(0xff35414a));
+        g.drawRoundedRectangle(capBounds, 5.0f, 1.2f);
 
-        for (int i = 0; i < 5; ++i)
+        g.setColour(ivory.withAlpha(0.9f));
+        g.drawLine(capX + 2.0f, cy,
+                   capX + capW - 2.0f, cy, 1.0f);
+
+        // Vertical grip grooves.
+        for (int i = 0; i < 7; ++i)
         {
-            const float xx = capX + 8.0f + i * 3.0f;
-            g.setColour(i == 2 ? gold : juce::Colour(0xff788184));
-            g.drawLine(xx, capY + 5.0f, xx, capY + capH - 5.0f, 0.8f);
+            const float xx = capX + 5.0f + i * 3.0f;
+            g.setColour(i == 3 ? gold.withAlpha(0.95f)
+                               : juce::Colour(0xff68757b));
+            g.drawLine(xx, capY + 6.0f, xx, capY + capH - 6.0f, 0.8f);
         }
+
+        // Bright illuminated position indicator.
+        g.setColour(gold.withAlpha(0.28f));
+        g.drawLine(sliderPos, capY + 4.0f,
+                   sliderPos, capY + capH - 4.0f, 5.0f);
+
+        g.setColour(ivory);
+        g.drawLine(sliderPos, capY + 5.0f,
+                   sliderPos, capY + capH - 5.0f, 1.2f);
     }
 }
 
