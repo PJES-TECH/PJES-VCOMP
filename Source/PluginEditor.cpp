@@ -333,11 +333,15 @@ void VCompLookAndFeel::drawRotarySlider(
     const float barrelY = cy + 2.2f;
 
     juce::ColourGradient barrel(
-        juce::Colour(0xffd6d8d3),
+        juce::Colour(0xff343b40),
         cx - bodyRadius, barrelY - bodyRadius,
-        juce::Colour(0xff414d54),
+        juce::Colour(0xff050709),
         cx + bodyRadius, barrelY + bodyRadius,
         false);
+
+    barrel.addColour(0.30, juce::Colour(0xff171d22));
+    barrel.addColour(0.58, juce::Colour(0xff090d11));
+    barrel.addColour(0.78, juce::Colour(0xff20272c));
 
     g.setGradientFill(barrel);
     g.fillEllipse(
@@ -383,8 +387,8 @@ void VCompLookAndFeel::drawRotarySlider(
 
         g.setColour(
             highlight
-                ? juce::Colour(0xffe5e5dd).withAlpha(0.95f)
-                : juce::Colour(0xff252f36).withAlpha(0.95f));
+                ? juce::Colour(0xff68747b).withAlpha(0.88f)
+                : juce::Colour(0xff080c10).withAlpha(0.98f));
 
         g.drawLine(
             x1, y1, x2, y2,
@@ -392,7 +396,7 @@ void VCompLookAndFeel::drawRotarySlider(
     }
 
     // Fine lower knurling edge.
-    g.setColour(steel.withAlpha(0.7f));
+    g.setColour(juce::Colour(0xff343d43).withAlpha(0.9f));
     g.drawEllipse(
         cx - bodyRadius * 0.89f,
         barrelY - bodyRadius * 0.89f,
