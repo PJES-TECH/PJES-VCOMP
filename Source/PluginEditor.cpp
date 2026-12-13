@@ -49,7 +49,7 @@ void VCompLookAndFeel::drawLinearSlider(
     const juce::Colour black  (0xff080d12);
     const juce::Colour deep   (0xff111a22);
     const juce::Colour steel  (0xff64717a);
-    const juce::Colour silver (0xffd2d4cf);
+    const juce::Colour silver (0xfff4f6f7);
     const juce::Colour gold   (0xffd6ae70);
     const juce::Colour ivory  (0xfff1eadb);
 
@@ -142,11 +142,13 @@ void VCompLookAndFeel::drawLinearSlider(
 
         // Raised metal body with directional brushed finish.
         juce::ColourGradient cap(
-            juce::Colour(0xfffffdf4), capX, capY,
-            juce::Colour(0xff626d74), capX, capY + capH,
+            juce::Colour(0xffffffff), capX, capY,
+            juce::Colour(0xff687780), capX, capY + capH,
             false);
-        cap.addColour(0.28, juce::Colour(0xffd9d9d0));
-        cap.addColour(0.55, juce::Colour(0xffa3aaa9));
+        cap.addColour(0.16, juce::Colour(0xfff4f7f9));
+        cap.addColour(0.34, juce::Colour(0xffcbd3d9));
+        cap.addColour(0.52, juce::Colour(0xfff8fafb));
+        cap.addColour(0.76, juce::Colour(0xffaab5bc));
         g.setGradientFill(cap);
         g.fillRoundedRectangle(capBounds, 5.0f);
 
@@ -230,11 +232,13 @@ void VCompLookAndFeel::drawLinearSlider(
                                capW, capH, 5.0f);
 
         juce::ColourGradient cap(
-            juce::Colour(0xfffffdf4), capX, capY,
-            juce::Colour(0xff59666e), capX + capW, capY,
+            juce::Colour(0xffffffff), capX, capY,
+            juce::Colour(0xff687780), capX + capW, capY,
             false);
-        cap.addColour(0.28, juce::Colour(0xffd9d9d0));
-        cap.addColour(0.52, juce::Colour(0xffa2aaa9));
+        cap.addColour(0.16, juce::Colour(0xfff4f7f9));
+        cap.addColour(0.34, juce::Colour(0xffcbd3d9));
+        cap.addColour(0.52, juce::Colour(0xfff8fafb));
+        cap.addColour(0.76, juce::Colour(0xffaab5bc));
         g.setGradientFill(cap);
         g.fillRoundedRectangle(capBounds, 5.0f);
 
@@ -287,8 +291,8 @@ void VCompLookAndFeel::drawRotarySlider(
     const juce::Colour shadow (0xff111820);
     const juce::Colour dark   (0xff29343b);
     const juce::Colour steel  (0xff78858a);
-    const juce::Colour silver (0xffdfe0d9);
-    const juce::Colour gold   (0xffc9a66d);
+    const juce::Colour silver (0xfff5f7f8);
+    const juce::Colour gold   (0xffe9edf0);
     const juce::Colour ivory  (0xfff4f0e7);
 
     // -------------------------------------------------
@@ -401,13 +405,17 @@ void VCompLookAndFeel::drawRotarySlider(
     // -------------------------------------------------
 
     juce::ColourGradient topFace(
-        juce::Colour(0xfff0efe8),
-        cx - faceRadius * 0.6f,
-        cy - faceRadius * 0.8f,
-        juce::Colour(0xff68747a),
+        juce::Colour(0xffffffff),
+        cx - faceRadius * 0.55f,
+        cy - faceRadius * 0.85f,
+        juce::Colour(0xff77858e),
         cx + faceRadius * 0.8f,
         cy + faceRadius * 0.8f,
         true);
+
+    topFace.addColour(0.22, juce::Colour(0xfff7f9fa));
+    topFace.addColour(0.48, juce::Colour(0xffcbd2d7));
+    topFace.addColour(0.70, juce::Colour(0xffeef1f3));
 
     g.setGradientFill(topFace);
     g.fillEllipse(
@@ -509,7 +517,7 @@ void VCompLookAndFeel::drawRotarySlider(
         angle,
         true);
 
-    g.setColour(gold);
+    g.setColour(juce::Colour(0xffe9edf0));
     g.strokePath(
         arc,
         juce::PathStrokeType(1.6f));
@@ -553,7 +561,7 @@ void VCompLookAndFeel::drawRotarySlider(
     g.setColour(black.withAlpha(0.7f));
     g.fillPath(pointer, juce::AffineTransform::translation(1.0f, 1.5f));
 
-    g.setColour(gold);
+    g.setColour(juce::Colour(0xfff1f4f6));
     g.fillPath(pointer);
 
     g.setColour(ivory.withAlpha(0.8f));
@@ -614,11 +622,12 @@ void VCompLookAndFeel::drawToggleButton(
 
     // Brushed-metal switch mounting plate.
     juce::ColourGradient plate(
-        juce::Colour(0xffd1d0c6), b.getX(), b.getY(),
-        juce::Colour(0xff27323a), b.getX(), b.getBottom(),
+        juce::Colour(0xfff9fbfc), b.getX(), b.getY(),
+        juce::Colour(0xff697780), b.getX(), b.getBottom(),
         false);
-    plate.addColour(0.30, juce::Colour(0xff7e898b));
-    plate.addColour(0.62, juce::Colour(0xff46535b));
+    plate.addColour(0.20, juce::Colour(0xffdce2e6));
+    plate.addColour(0.42, juce::Colour(0xffaeb9c0));
+    plate.addColour(0.68, juce::Colour(0xff87949c));
     g.setGradientFill(plate);
     g.fillRoundedRectangle(b.reduced(1.0f), 4.5f);
 
@@ -658,18 +667,19 @@ void VCompLookAndFeel::drawToggleButton(
     g.drawLine(cx + 1.0f, cy + 1.5f,
                leverX + 1.0f, leverY + 1.5f, 5.0f);
 
-    g.setColour(juce::Colour(0xff56636a));
+    g.setColour(juce::Colour(0xffdce3e8));
     g.drawLine(cx, cy, leverX, leverY, 4.0f);
 
-    g.setColour(juce::Colour(0xffe4e2d8));
+    g.setColour(juce::Colour(0xffffffff));
     g.drawLine(cx - 0.5f, cy - 0.5f,
                leverX - 0.5f, leverY - 0.5f, 1.2f);
 
     // Machined toggle tip.
     juce::ColourGradient tip(
-        juce::Colour(0xfffffdf3), leverX - 3.0f, leverY - 3.0f,
-        juce::Colour(0xff58646c), leverX + 3.0f, leverY + 3.0f,
+        juce::Colour(0xffffffff), leverX - 3.0f, leverY - 3.0f,
+        juce::Colour(0xff82909a), leverX + 3.0f, leverY + 3.0f,
         true);
+    tip.addColour(0.42, juce::Colour(0xffe2e8ec));
     g.setGradientFill(tip);
     g.fillEllipse(leverX - 3.0f, leverY - 3.0f, 6.0f, 6.0f);
 
