@@ -46,350 +46,343 @@ void VCompLookAndFeel::drawLinearSlider(
     const float cx = x + width * 0.5f;
     const float cy = y + height * 0.5f;
 
-    const juce::Colour black  (0xff090f14);
-    const juce::Colour shadow (0xff111a21);
-    const juce::Colour steel  (0xff68747b);
-    const juce::Colour silver (0xffc4c9c8);
-    const juce::Colour ivory  (0xfff1eadb);
+    const juce::Colour black  (0xff080d12);
+    const juce::Colour deep   (0xff111a22);
+    const juce::Colour steel  (0xff64717a);
+    const juce::Colour silver (0xffd2d4cf);
     const juce::Colour gold   (0xffc9a66d);
+    const juce::Colour ivory  (0xfff1eadb);
 
     if (vertical)
     {
-        const float top = y + 14.0f;
-        const float bottom = y + height - 14.0f;
-        const float trackX = cx - 4.0f;
-        const float trackH = bottom - top;
+        const float channelW = 17.0f;
+        const float channelX = cx - channelW * 0.5f;
+        const float top = y + 8.0f;
+        const float bottom = y + height - 8.0f;
 
-        // Deep recessed channel with a machined steel surround.
+        // Deep machined channel and stepped metal surround.
         g.setColour(black);
-        g.fillRoundedRectangle(trackX - 5.0f, top - 3.0f,
-                               18.0f, trackH + 6.0f, 5.0f);
-        g.setColour(steel);
-        g.drawRoundedRectangle(trackX - 4.0f, top - 2.0f,
-                               16.0f, trackH + 4.0f, 4.0f, 1.0f);
-        g.setColour(juce::Colour(0xff05090d));
-        g.fillRoundedRectangle(trackX, top, 8.0f, trackH, 3.0f);
+        g.fillRoundedRectangle(channelX - 7.0f, top - 2.0f,
+                               channelW + 14.0f, bottom - top + 4.0f, 5.0f);
 
-        // Fine engraved scale.
+        juce::ColourGradient rail(
+            juce::Colour(0xffd0d2cd), channelX - 5.0f, top,
+            juce::Colour(0xff333e46), channelX + channelW + 5.0f, top,
+            false);
+        g.setGradientFill(rail);
+        g.fillRoundedRectangle(channelX - 5.0f, top,
+                               channelW + 10.0f, bottom - top, 4.0f);
+
+        g.setColour(juce::Colour(0xff101820));
+        g.fillRoundedRectangle(channelX - 2.0f, top + 3.0f,
+                               channelW + 4.0f, bottom - top - 6.0f, 3.0f);
+
+        g.setColour(juce::Colour(0xff080d12));
+        g.fillRoundedRectangle(channelX + 4.0f, top + 5.0f,
+                               channelW - 8.0f, bottom - top - 10.0f, 2.0f);
+
+        // Fine engraved graduations.
         for (int i = 0; i <= 20; ++i)
         {
-            const float ty = top + trackH * static_cast<float>(i) / 20.0f;
-            const bool major = (i % 2 == 0);
-            const float len = major ? 9.0f : 5.0f;
-            g.setColour(major ? ivory.withAlpha(0.88f)
-                              : silver.withAlpha(0.48f));
-            g.drawLine(cx - 20.0f, ty, cx - 20.0f + len, ty,
-                       major ? 1.2f : 0.8f);
-            g.drawLine(cx + 20.0f - len, ty, cx + 20.0f, ty,
-                       major ? 1.2f : 0.8f);
+            const float yy = top + 5.0f +
+                (bottom - top - 10.0f) * (float)i / 20.0f;
+            const bool major = (i % 5 == 0);
+            const float length = major ? 9.0f : 5.0f;
+
+            g.setColour(major ? silver.withAlpha(0.75f)
+                              : steel.withAlpha(0.65f));
+            g.drawLine(channelX - length - 2.0f, yy,
+                       channelX - 3.0f, yy, major ? 1.0f : 0.6f);
+            g.drawLine(channelX + channelW + 3.0f, yy,
+                       channelX + channelW + length + 2.0f, yy,
+                       major ? 1.0f : 0.6f);
         }
 
-        const float capY = juce::jlimit(top, bottom, sliderPos);
+        // Champagne position indicator.
         g.setColour(gold.withAlpha(0.9f));
-        g.fillRoundedRectangle(cx - 1.0f, top, 2.0f,
-                               juce::jmax(0.0f, capY - top), 1.0f);
+        g.drawLine(cx, sliderPos, cx, bottom - 1.0f, 1.5f);
 
-        // Heavy, ribbed aluminium fader cap.
-        juce::Rectangle<float> cap(cx - 17.0f, capY - 11.0f,
-                                   34.0f, 22.0f);
-        g.setColour(black);
-        g.fillRoundedRectangle(cap.translated(0.0f, 2.5f), 4.5f);
+        // Substantial ribbed aluminium fader cap.
+        const float capW = width - 12.0f;
+        const float capH = 31.0f;
+        const float capX = x + 6.0f;
+        const float capY = sliderPos - capH * 0.5f;
 
-        g.setColour(juce::Colour(0xff747f85));
-        g.fillRoundedRectangle(cap, 4.5f);
-        g.setColour(silver);
-        g.drawRoundedRectangle(cap, 4.5f, 1.1f);
+        g.setColour(black.withAlpha(0.8f));
+        g.fillRoundedRectangle(capX + 2.0f, capY + 3.0f,
+                               capW, capH, 4.0f);
 
-        g.setColour(juce::Colour(0xffe2e4df));
-        g.drawLine(cap.getX() + 4.0f, cap.getY() + 3.0f,
-                   cap.getRight() - 4.0f, cap.getY() + 3.0f, 1.0f);
+        juce::ColourGradient cap(
+            juce::Colour(0xfff0eee7), capX, capY,
+            juce::Colour(0xff59656c), capX, capY + capH,
+            false);
+        g.setGradientFill(cap);
+        g.fillRoundedRectangle(capX, capY, capW, capH, 4.0f);
 
-        for (int i = 0; i < 4; ++i)
+        g.setColour(juce::Colour(0xffe2e1d9));
+        g.drawRoundedRectangle(capX + 1.0f, capY + 1.0f,
+                               capW - 2.0f, capH - 2.0f, 3.0f, 0.8f);
+
+        g.setColour(juce::Colour(0xff53616a));
+        g.drawLine(capX + 5.0f, capY + 6.0f,
+                   capX + capW - 5.0f, capY + 6.0f, 0.8f);
+        g.drawLine(capX + 5.0f, capY + capH - 6.0f,
+                   capX + capW - 5.0f, capY + capH - 6.0f, 0.8f);
+
+        for (int i = 0; i < 5; ++i)
         {
-            const float gy = cap.getY() + 7.0f + i * 3.0f;
-            g.setColour(juce::Colour(0xff414b51));
-            g.drawLine(cap.getX() + 5.0f, gy,
-                       cap.getRight() - 5.0f, gy, 1.0f);
-            g.setColour(juce::Colour(0xffaeb7b8).withAlpha(0.75f));
-            g.drawLine(cap.getX() + 5.0f, gy - 1.0f,
-                       cap.getRight() - 5.0f, gy - 1.0f, 0.7f);
+            const float yy = capY + 10.0f + i * 2.5f;
+            g.setColour(i == 2 ? gold : juce::Colour(0xff7c8587));
+            g.drawLine(capX + 9.0f, yy, capX + capW - 9.0f, yy, 0.75f);
         }
 
-        g.setColour(gold);
-        g.fillRoundedRectangle(cx - 2.0f, cap.getY() + 5.0f,
-                               4.0f, 12.0f, 1.0f);
+        g.setColour(ivory.withAlpha(0.8f));
+        g.drawLine(capX + 5.0f, capY + 3.0f,
+                   capX + capW - 5.0f, capY + 3.0f, 0.7f);
     }
     else
     {
-        const float left = x + 13.0f;
-        const float right = x + width - 13.0f;
-        const float trackY = cy;
+        const float channelH = 11.0f;
+        const float channelY = cy - channelH * 0.5f;
+        const float left = x + 5.0f;
+        const float right = x + width - 5.0f;
 
-        // Horizontal recessed slot.
         g.setColour(black);
-        g.fillRoundedRectangle(left - 3.0f, trackY - 6.0f,
-                               right - left + 6.0f, 12.0f, 5.0f);
-        g.setColour(steel);
-        g.drawRoundedRectangle(left - 2.0f, trackY - 5.0f,
-                               right - left + 4.0f, 10.0f, 4.0f, 1.0f);
-        g.setColour(juce::Colour(0xff05090d));
-        g.fillRoundedRectangle(left, trackY - 3.0f,
-                               right - left, 6.0f, 3.0f);
+        g.fillRoundedRectangle(left, channelY - 5.0f,
+                               right - left, channelH + 10.0f, 4.0f);
 
-        for (int i = 0; i <= 20; ++i)
-        {
-            const float tx = left + (right - left) * i / 20.0f;
-            const bool major = (i % 2 == 0);
-            const float len = major ? 8.0f : 4.0f;
-            g.setColour(major ? ivory.withAlpha(0.85f)
-                              : silver.withAlpha(0.48f));
-            g.drawLine(tx, trackY - 16.0f,
-                       tx, trackY - 16.0f + len,
-                       major ? 1.1f : 0.8f);
-        }
+        juce::ColourGradient rail(
+            juce::Colour(0xffc5c9c5), left, channelY,
+            juce::Colour(0xff39454d), left, channelY + channelH,
+            false);
+        g.setGradientFill(rail);
+        g.fillRoundedRectangle(left + 2.0f, channelY,
+                               right - left - 4.0f, channelH, 3.0f);
 
-        const float capX = juce::jlimit(left, right, sliderPos);
-        g.setColour(gold);
-        g.fillRoundedRectangle(left, trackY - 1.0f,
-                               juce::jmax(0.0f, capX - left), 2.0f, 1.0f);
-
-        // Ribbed horizontal aluminium cap.
-        juce::Rectangle<float> cap(capX - 12.0f, trackY - 14.0f,
-                                   24.0f, 28.0f);
         g.setColour(black);
-        g.fillRoundedRectangle(cap.translated(0.0f, 2.0f), 4.5f);
-        g.setColour(juce::Colour(0xff747f85));
-        g.fillRoundedRectangle(cap, 4.5f);
-        g.setColour(silver);
-        g.drawRoundedRectangle(cap, 4.5f, 1.0f);
-
-        g.setColour(juce::Colour(0xffe2e4df));
-        g.drawLine(cap.getX() + 3.0f, cap.getY() + 4.0f,
-                   cap.getX() + 3.0f, cap.getBottom() - 4.0f, 1.0f);
-
-        for (int i = 0; i < 4; ++i)
-        {
-            const float gx = cap.getX() + 8.0f + i * 3.0f;
-            g.setColour(juce::Colour(0xff414b51));
-            g.drawLine(gx, cap.getY() + 5.0f,
-                       gx, cap.getBottom() - 5.0f, 1.0f);
-            g.setColour(juce::Colour(0xffb9c0bf).withAlpha(0.8f));
-            g.drawLine(gx - 1.0f, cap.getY() + 5.0f,
-                       gx - 1.0f, cap.getBottom() - 5.0f, 0.7f);
-        }
+        g.fillRoundedRectangle(left + 5.0f, channelY + 3.0f,
+                               right - left - 10.0f, channelH - 6.0f, 2.0f);
 
         g.setColour(gold);
-        g.fillRoundedRectangle(cap.getCentreX() - 2.0f,
-                               cap.getCentreY() - 6.0f,
-                               4.0f, 12.0f, 1.0f);
+        g.drawLine(left + 5.0f, cy, sliderPos, cy, 1.5f);
+
+        const float capW = 29.0f;
+        const float capH = height - 12.0f;
+        const float capX = sliderPos - capW * 0.5f;
+        const float capY = y + 6.0f;
+
+        g.setColour(black.withAlpha(0.8f));
+        g.fillRoundedRectangle(capX + 2.0f, capY + 2.0f,
+                               capW, capH, 4.0f);
+
+        juce::ColourGradient cap(
+            juce::Colour(0xfff0eee7), capX, capY,
+            juce::Colour(0xff59656c), capX + capW, capY,
+            false);
+        g.setGradientFill(cap);
+        g.fillRoundedRectangle(capX, capY, capW, capH, 4.0f);
+
+        g.setColour(juce::Colour(0xff59656c));
+        g.drawRoundedRectangle(capX + 1.0f, capY + 1.0f,
+                               capW - 2.0f, capH - 2.0f, 3.0f, 0.8f);
+
+        for (int i = 0; i < 5; ++i)
+        {
+            const float xx = capX + 8.0f + i * 3.0f;
+            g.setColour(i == 2 ? gold : juce::Colour(0xff788184));
+            g.drawLine(xx, capY + 5.0f, xx, capY + capH - 5.0f, 0.8f);
+        }
     }
 }
 
 void VCompLookAndFeel::drawRotarySlider(
     juce::Graphics& g, int x, int y, int width, int height,
-    float position, float startAngle, float endAngle,
+    float sliderPos, float startAngle, float endAngle,
     juce::Slider&)
 {
-    const juce::Colour black  (0xff080d12);
-    const juce::Colour steel  (0xff69757b);
-    const juce::Colour silver (0xffc6ccca);
-    const juce::Colour ivory  (0xfff2ecdf);
-    const juce::Colour gold   (0xffc9a66d);
-    const juce::Colour face   (0xff1a242d);
-
-    // Use nearly all of the drawable area above the value textbox.
-    const float diameter = juce::jmax(
-        24.0f, juce::jmin(static_cast<float>(width) - 8.0f,
-                          static_cast<float>(height) - 4.0f));
-    const float radius = diameter * 0.5f;
+    const float size = juce::jmin((float)width, (float)height) * 0.82f;
     const float cx = x + width * 0.5f;
-    const float cy = y + height * 0.5f;
+    const float cy = y + height * 0.43f;
+    const float radius = size * 0.5f;
+    const float angle = startAngle + sliderPos * (endAngle - startAngle);
 
-    juce::Rectangle<float> outer(cx - radius, cy - radius,
-                                 diameter, diameter);
+    const juce::Colour black  (0xff080d12);
+    const juce::Colour steel  (0xff65727a);
+    const juce::Colour silver (0xffd8d8d0);
+    const juce::Colour gold   (0xffc9a66d);
+    const juce::Colour face   (0xff202a32);
 
-    // Shadow, outer machined bezel and champagne accent ring.
-    g.setColour(black);
-    g.fillEllipse(outer.translated(0.0f, 2.5f));
-    g.setColour(steel);
-    g.fillEllipse(outer);
-    g.setColour(silver);
-    g.drawEllipse(outer.reduced(0.7f), 1.1f);
-    g.setColour(gold);
-    g.drawEllipse(outer.reduced(2.8f), 1.2f);
+    // Drop shadow and heavy mounting bezel.
+    g.setColour(black.withAlpha(0.85f));
+    g.fillEllipse(cx - radius + 2.0f, cy - radius + 4.0f,
+                  size, size);
 
-    // Dark inset ring and silver knob face.
-    auto ring = outer.reduced(5.0f);
-    g.setColour(black);
-    g.fillEllipse(ring);
-    auto faceRect = ring.reduced(2.0f);
-    g.setColour(juce::Colour(0xff899397));
-    g.fillEllipse(faceRect);
-    g.setColour(silver);
-    g.drawEllipse(faceRect.reduced(0.8f), 0.9f);
+    juce::ColourGradient bezel(
+        juce::Colour(0xffe1e0d8), cx - radius, cy - radius,
+        juce::Colour(0xff414d55), cx + radius, cy + radius,
+        true);
+    g.setGradientFill(bezel);
+    g.fillEllipse(cx - radius, cy - radius, size, size);
 
-    auto innerFace = faceRect.reduced(3.0f);
-    g.setColour(face);
-    g.fillEllipse(innerFace);
+    g.setColour(juce::Colour(0xff252f37));
+    g.drawEllipse(cx - radius + 2.0f, cy - radius + 2.0f,
+                  size - 4.0f, size - 4.0f, 1.0f);
 
-    // Fine radial machining marks around the metal face.
-    const float markRadius = innerFace.getWidth() * 0.5f - 2.0f;
-    const float markCentreX = innerFace.getCentreX();
-    const float markCentreY = innerFace.getCentreY();
-    for (int i = 0; i < 36; ++i)
-    {
-        const float a = juce::MathConstants<float>::twoPi
-                      * static_cast<float>(i) / 36.0f;
-        const float r1 = markRadius - (i % 3 == 0 ? 3.0f : 1.5f);
-        const float r2 = markRadius;
-        g.setColour((i % 3 == 0 ? silver : steel).withAlpha(0.55f));
-        g.drawLine(markCentreX + std::cos(a) * r1,
-                   markCentreY + std::sin(a) * r1,
-                   markCentreX + std::cos(a) * r2,
-                   markCentreY + std::sin(a) * r2,
-                   i % 3 == 0 ? 0.9f : 0.55f);
-    }
+    const float inner = radius * 0.82f;
+    juce::ColourGradient faceGradient(
+        juce::Colour(0xff53616a), cx - inner * 0.5f, cy - inner * 0.65f,
+        juce::Colour(0xff111a22), cx + inner * 0.5f, cy + inner * 0.8f,
+        true);
+    g.setGradientFill(faceGradient);
+    g.fillEllipse(cx - inner, cy - inner, inner * 2.0f, inner * 2.0f);
 
-    // Engraved scale around the knob.
-    const float tickOuter = radius - 5.5f;
+    g.setColour(juce::Colour(0xff9ba3a2).withAlpha(0.65f));
+    g.drawEllipse(cx - inner + 1.0f, cy - inner + 1.0f,
+                  inner * 2.0f - 2.0f, inner * 2.0f - 2.0f, 0.8f);
+
+    // Engraved precision scale.
     for (int i = 0; i <= 20; ++i)
     {
-        const float proportion = static_cast<float>(i) / 20.0f;
-        const float a = startAngle + proportion * (endAngle - startAngle);
-        const bool major = (i % 2 == 0);
-        const float tickInner = tickOuter - (major ? 5.0f : 2.8f);
-        g.setColour(major ? ivory : silver.withAlpha(0.58f));
-        g.drawLine(cx + std::cos(a) * tickInner,
-                   cy + std::sin(a) * tickInner,
-                   cx + std::cos(a) * tickOuter,
-                   cy + std::sin(a) * tickOuter,
-                   major ? 1.25f : 0.75f);
+        const float a = startAngle +
+            (endAngle - startAngle) * (float)i / 20.0f;
+        const bool major = (i % 5 == 0);
+        const float outerR = radius * 0.94f;
+        const float innerR = radius * (major ? 0.79f : 0.84f);
+
+        const float x1 = cx + std::cos(a) * innerR;
+        const float y1 = cy + std::sin(a) * innerR;
+        const float x2 = cx + std::cos(a) * outerR;
+        const float y2 = cy + std::sin(a) * outerR;
+
+        g.setColour(major ? silver.withAlpha(0.95f)
+                          : steel.withAlpha(0.85f));
+        g.drawLine(x1, y1, x2, y2, major ? 1.2f : 0.65f);
     }
 
-    // Active champagne arc.
+    // Graduated active arc.
     juce::Path arc;
-    arc.addCentredArc(cx, cy, radius - 2.0f, radius - 2.0f,
-                      0.0f, startAngle,
-                      startAngle + position * (endAngle - startAngle),
-                      true);
-    g.setColour(gold);
-    g.strokePath(arc, juce::PathStrokeType(2.0f));
+    arc.addCentredArc(cx, cy, radius * 1.02f, radius * 1.02f,
+                      0.0f, startAngle, angle, true);
+    g.setColour(gold.withAlpha(0.95f));
+    g.strokePath(arc, juce::PathStrokeType(2.2f));
 
-    // Long ivory pointer with a dark offset shadow.
-    const float angle = startAngle + position * (endAngle - startAngle);
-    const float pointerLength = radius - 14.0f;
+    // Machined radial face with subtle turned-metal rings.
+    for (int i = 0; i < 7; ++i)
+    {
+        const float r = inner * (0.88f - i * 0.085f);
+        g.setColour((i % 2 == 0 ? silver : steel).withAlpha(0.12f));
+        g.drawEllipse(cx - r, cy - r, r * 2.0f, r * 2.0f, 0.55f);
+    }
+
+    // Raised pointer insert.
+    const float pointerLength = inner * 0.70f;
     const float px = cx + std::cos(angle) * pointerLength;
     const float py = cy + std::sin(angle) * pointerLength;
 
-    g.setColour(black);
-    g.drawLine(cx + 1.0f, cy + 1.0f, px + 1.0f, py + 1.0f, 4.0f);
-    g.setColour(ivory);
-    g.drawLine(cx, cy, px, py, 3.0f);
+    g.setColour(black.withAlpha(0.8f));
+    g.drawLine(cx + 1.5f, cy + 2.0f, px + 1.5f, py + 2.0f, 4.0f);
     g.setColour(gold);
-    g.drawLine(cx, cy, px, py, 1.0f);
-
-    // Raised central pivot.
-    g.setColour(black);
-    g.fillEllipse(cx - 6.0f, cy - 5.0f, 12.0f, 12.0f);
-    g.setColour(steel);
-    g.fillEllipse(cx - 5.0f, cy - 5.0f, 10.0f, 10.0f);
+    g.drawLine(cx, cy, px, py, 2.5f);
     g.setColour(silver);
-    g.drawEllipse(cx - 4.5f, cy - 4.5f, 9.0f, 9.0f, 0.9f);
-    g.setColour(gold);
-    g.fillEllipse(cx - 1.5f, cy - 1.5f, 3.0f, 3.0f);
+    g.drawLine(cx - 0.6f, cy - 0.6f, px - 0.6f, py - 0.6f, 0.65f);
+
+    // Raised centre hub.
+    juce::ColourGradient hub(
+        juce::Colour(0xfff1eee5), cx - 5.0f, cy - 6.0f,
+        juce::Colour(0xff6d777b), cx + 6.0f, cy + 7.0f,
+        true);
+    g.setGradientFill(hub);
+    g.fillEllipse(cx - 6.0f, cy - 6.0f, 12.0f, 12.0f);
+    g.setColour(black.withAlpha(0.7f));
+    g.drawEllipse(cx - 6.0f, cy - 6.0f, 12.0f, 12.0f, 0.7f);
 }
 
 void VCompLookAndFeel::drawToggleButton(
     juce::Graphics& g, juce::ToggleButton& button,
-    bool highlighted, bool pressed)
+    bool highlighted, bool down)
 {
+    const auto b = button.getLocalBounds().toFloat();
     const bool active = button.getToggleState();
-    const auto bounds = button.getLocalBounds().toFloat().reduced(1.0f);
 
-    const juce::Colour black  (0xff080e13);
-    const juce::Colour steel  (0xff778287);
-    const juce::Colour silver (0xffc4ccca);
-    const juce::Colour ivory  (0xfff1eadb);
-    const juce::Colour gold   (0xffc9a66d);
+    const juce::Colour black (0xff080d12);
+    const juce::Colour steel (0xff69757b);
+    const juce::Colour gold  (0xffc9a66d);
+    const juce::Colour ivory (0xfff1eadb);
 
-    // Compact dark metal switch plate.
+    // Solid mounting plate.
     g.setColour(black);
-    g.fillRoundedRectangle(bounds.translated(0.0f, 1.5f), 5.0f);
-    g.setColour(juce::Colour(0xff35434c));
-    g.fillRoundedRectangle(bounds, 5.0f);
-    g.setColour(steel);
-    g.drawRoundedRectangle(bounds.reduced(0.5f), 5.0f, 0.9f);
+    g.fillRoundedRectangle(b.reduced(1.0f), 4.0f);
 
-    // Circular metal toggle bezel.
-    const float d = juce::jmin(19.0f, bounds.getHeight() - 5.0f);
-    const float cx = bounds.getX() + 13.0f;
-    const float cy = bounds.getCentreY();
-    juce::Rectangle<float> bezel(cx - d * 0.5f, cy - d * 0.5f, d, d);
+    juce::ColourGradient plate(
+        juce::Colour(0xff66727a), b.getX(), b.getY(),
+        juce::Colour(0xff202a32), b.getX(), b.getBottom(),
+        false);
+    g.setGradientFill(plate);
+    g.fillRoundedRectangle(b.reduced(2.0f), 3.0f);
 
-    g.setColour(black);
-    g.fillEllipse(bezel.translated(0.0f, 1.0f));
-    g.setColour(steel);
-    g.fillEllipse(bezel);
-    g.setColour(silver);
-    g.drawEllipse(bezel.reduced(0.8f), 0.9f);
+    g.setColour(juce::Colour(0xffb8b9b2).withAlpha(0.7f));
+    g.drawRoundedRectangle(b.reduced(2.0f), 3.0f, 0.8f);
 
-    auto socket = bezel.reduced(3.0f);
-    g.setColour(juce::Colour(0xff111920));
-    g.fillEllipse(socket);
+    // Recessed toggle socket and machined bezel.
+    const float cx = b.getX() + 17.0f;
+    const float cy = b.getCentreY();
 
-    // Physical lever pivots between OFF and ON positions.
-    const float leverAngle = active ? -0.72f : 0.72f;
-    const float leverLength = d * 0.31f;
-    const float tipX = cx + std::sin(leverAngle) * leverLength;
-    const float tipY = cy - std::cos(leverAngle) * leverLength;
+    juce::ColourGradient bezel(
+        juce::Colour(0xffd4d4cc), cx - 8.0f, cy - 8.0f,
+        juce::Colour(0xff424e56), cx + 8.0f, cy + 8.0f,
+        true);
+    g.setGradientFill(bezel);
+    g.fillEllipse(cx - 8.0f, cy - 8.0f, 16.0f, 16.0f);
 
     g.setColour(black);
-    g.drawLine(cx + 1.0f, cy + 1.0f, tipX + 1.0f, tipY + 1.0f, 4.0f);
-    g.setColour(active ? gold : silver);
-    g.drawLine(cx, cy, tipX, tipY, 3.0f);
+    g.fillEllipse(cx - 5.5f, cy - 5.5f, 11.0f, 11.0f);
+
+    // Lever angle changes with the real toggle state.
+    const float leverX = cx + (active ? 2.0f : -2.0f);
+    const float leverY = cy + (active ? -3.0f : 3.0f);
+
+    g.setColour(black.withAlpha(0.9f));
+    g.drawLine(cx + 1.0f, cy + 1.0f,
+               leverX + 1.0f, leverY + 1.0f, 4.5f);
+    g.setColour(juce::Colour(0xffbfc3bd));
+    g.drawLine(cx, cy, leverX, leverY, 3.2f);
     g.setColour(ivory);
-    g.drawLine(cx, cy, tipX, tipY, 1.0f);
+    g.drawLine(cx - 0.6f, cy - 0.6f,
+               leverX - 0.6f, leverY - 0.6f, 0.8f);
 
-    g.setColour(steel);
-    g.fillEllipse(cx - 2.8f, cy - 2.8f, 5.6f, 5.6f);
-    g.setColour(gold);
-    g.drawEllipse(cx - 2.0f, cy - 2.0f, 4.0f, 4.0f, 0.8f);
+    juce::ColourGradient tip(
+        juce::Colour(0xfff0eee6), leverX - 3.0f, leverY - 3.0f,
+        juce::Colour(0xff68747a), leverX + 3.0f, leverY + 3.0f,
+        true);
+    g.setGradientFill(tip);
+    g.fillEllipse(leverX - 3.0f, leverY - 3.0f, 6.0f, 6.0f);
 
-    // Amber pilot lamp, illuminated only when enabled.
-    const float ledX = bounds.getX() + 29.0f;
-    const float ledY = cy - 3.0f;
-    if (active)
-    {
-        g.setColour(gold.withAlpha(0.18f));
-        g.fillEllipse(ledX - 4.0f, ledY - 4.0f, 14.0f, 14.0f);
-        g.setColour(juce::Colour(0xffffb94f));
-        g.fillEllipse(ledX, ledY, 6.0f, 6.0f);
-        g.setColour(ivory);
-        g.fillEllipse(ledX + 1.8f, ledY + 1.0f, 2.0f, 2.0f);
-    }
-    else
-    {
-        g.setColour(juce::Colour(0xff11171b));
-        g.fillEllipse(ledX, ledY, 6.0f, 6.0f);
-        g.setColour(steel);
-        g.drawEllipse(ledX, ledY, 6.0f, 6.0f, 0.7f);
-    }
+    // Status lamp.
+    const float lx = b.getRight() - 12.0f;
+    const float ly = b.getCentreY();
 
-    g.setColour(active ? ivory : silver);
-    g.setFont(juce::Font(10.5f, juce::Font::bold));
-    g.drawFittedText(button.getButtonText(),
-                     juce::Rectangle<int>(
-                         static_cast<int>(bounds.getX() + 39.0f),
-                         static_cast<int>(bounds.getY()),
-                         static_cast<int>(bounds.getWidth() - 42.0f),
-                         static_cast<int>(bounds.getHeight())),
-                     juce::Justification::centred, 1);
+    g.setColour(black);
+    g.fillEllipse(lx - 4.0f, ly - 4.0f, 8.0f, 8.0f);
 
-    if (pressed || highlighted)
-    {
-        g.setColour(gold.withAlpha(pressed ? 0.12f : 0.06f));
-        g.drawRoundedRectangle(bounds.reduced(1.0f), 4.0f, 1.0f);
-    }
+    g.setColour(active ? gold.withAlpha(0.22f)
+                       : steel.withAlpha(0.2f));
+    g.fillEllipse(lx - 6.0f, ly - 6.0f, 12.0f, 12.0f);
+
+    juce::ColourGradient lamp(
+        active ? juce::Colour(0xffffd58b) : juce::Colour(0xff59636a),
+        lx - 2.0f, ly - 3.0f,
+        active ? juce::Colour(0xff9b642e) : juce::Colour(0xff252e35),
+        lx + 2.0f, ly + 3.0f,
+        true);
+    g.setGradientFill(lamp);
+    g.fillEllipse(lx - 3.0f, ly - 3.0f, 6.0f, 6.0f);
+
+    g.setColour(ivory.withAlpha(highlighted ? 1.0f : 0.88f));
+    g.setFont(juce::Font(9.0f, juce::Font::bold));
+    g.drawText(button.getButtonText(),
+               29, 0, juce::jmax(20, button.getWidth() - 45),
+               button.getHeight(),
+               juce::Justification::centredLeft);
 }
 
 PJESVCompAudioProcessorEditor::PJESVCompAudioProcessorEditor(
@@ -489,37 +482,101 @@ void PJESVCompAudioProcessorEditor::paint(juce::Graphics& g)
 {
     g.fillAll(backgroundColour);
 
-    // Main faceplate.
-    auto bounds = getLocalBounds().toFloat();
 
-    g.setColour(juce::Colour(0xff65737b));
-    g.fillRoundedRectangle(bounds.reduced(4.0f), 8.0f);
+    // Main faceplate: dark machined aluminium chassis.
+    g.fillAll(juce::Colour(0xff080e14));
 
-    g.setColour(panelColour);
-    g.fillRoundedRectangle(bounds.reduced(6.0f), 7.0f);
+    const auto chassis = getLocalBounds().toFloat().reduced(4.0f);
 
-    g.setColour(juce::Colour(0xff52616b));
-    g.drawRoundedRectangle(bounds.reduced(6.0f), 7.0f, 1.0f);
+    juce::ColourGradient chassisGradient(
+        juce::Colour(0xff45535d), chassis.getX(), chassis.getY(),
+        juce::Colour(0xff111b24), chassis.getRight(), chassis.getBottom(),
+        false);
+    g.setGradientFill(chassisGradient);
+    g.fillRoundedRectangle(chassis, 8.0f);
 
-    g.setColour(juce::Colour(0xff34434e));
-    g.drawRoundedRectangle(bounds.reduced(9.0f), 5.0f, 0.8f);
+    juce::ColourGradient innerGradient(
+        juce::Colour(0xff293640), 0.0f, 8.0f,
+        juce::Colour(0xff151f28), 0.0f, 620.0f,
+        false);
+    g.setGradientFill(innerGradient);
+    g.fillRoundedRectangle(chassis.reduced(3.0f), 6.0f);
 
-    // Header.
-    g.setColour(ivoryColour);
+    g.setColour(juce::Colour(0xffaeb5b3).withAlpha(0.65f));
+    g.drawRoundedRectangle(chassis.reduced(2.0f), 6.0f, 0.9f);
+
+    g.setColour(juce::Colour(0xff080e14).withAlpha(0.8f));
+    g.drawRoundedRectangle(chassis.reduced(5.0f), 5.0f, 1.0f);
+
+    // Fine horizontal brushed-metal grain.
+    g.setColour(juce::Colour(0xffd4d8d4).withAlpha(0.035f));
+    for (int yy = 11; yy < 590; yy += 3)
+        g.drawLine(10.0f, (float)yy, 485.0f, (float)yy, 0.45f);
+
+    // Champagne perimeter pinstripe.
+    g.setColour(juce::Colour(0xffc9a66d).withAlpha(0.75f));
+    g.drawRoundedRectangle(chassis.reduced(7.0f), 5.0f, 0.7f);
+
+    // Chassis fasteners.
+    for (const auto& p : { juce::Point<float>(15.0f, 17.0f),
+                           juce::Point<float>(480.0f, 17.0f),
+                           juce::Point<float>(15.0f, 583.0f),
+                           juce::Point<float>(480.0f, 583.0f) })
+    {
+        juce::ColourGradient screw(
+            juce::Colour(0xffe0dfd7), p.x - 3.0f, p.y - 3.0f,
+            juce::Colour(0xff4a555b), p.x + 3.0f, p.y + 3.0f,
+            true);
+        g.setGradientFill(screw);
+        g.fillEllipse(p.x - 3.0f, p.y - 3.0f, 6.0f, 6.0f);
+        g.setColour(juce::Colour(0xff303a40));
+        g.drawLine(p.x - 1.5f, p.y + 1.5f,
+                   p.x + 1.5f, p.y - 1.5f, 0.7f);
+    }
+
+    // Raised brand plate.
+    juce::ColourGradient brandGradient(
+        juce::Colour(0xff53616a), 0.0f, 8.0f,
+        juce::Colour(0xff18232c), 0.0f, 65.0f,
+        false);
+    g.setGradientFill(brandGradient);
+    g.fillRoundedRectangle(103.0f, 9.0f, 289.0f, 57.0f, 5.0f);
+
+    g.setColour(juce::Colour(0xffc9a66d));
+    g.drawRoundedRectangle(103.0f, 9.0f, 289.0f, 57.0f, 5.0f, 0.8f);
+
+    g.setColour(juce::Colour(0xfff1eadb));
     g.setFont(juce::Font(23.0f, juce::Font::bold));
     g.drawText("PJES VCOMP", 105, 13, 285, 31,
                juce::Justification::centred);
 
-    g.setFont(juce::Font(9.5f));
-    g.setColour(mutedColour);
+    g.setColour(juce::Colour(0xffd0ad70));
+    g.setFont(juce::Font(8.5f, juce::Font::bold));
     g.drawText("PROFESSIONAL VOCAL COMPRESSOR",
                105, 43, 285, 15,
                juce::Justification::centred);
 
-    // Left and right fader panels.
-    g.setColour(backgroundColour);
-    g.fillRoundedRectangle(13.0f, 82.0f, 83.0f, 333.0f, 5.0f);
-    g.fillRoundedRectangle(399.0f, 82.0f, 83.0f, 333.0f, 5.0f);
+    // Recessed left and right fader bays.
+    for (const auto& bay : {
+        juce::Rectangle<float>(13.0f, 82.0f, 83.0f, 333.0f),
+        juce::Rectangle<float>(399.0f, 82.0f, 83.0f, 333.0f)
+    })
+    {
+        g.setColour(juce::Colour(0xff080e13));
+        g.fillRoundedRectangle(bay, 5.0f);
+
+        juce::ColourGradient bayEdge(
+            juce::Colour(0xff68747a), bay.getX(), bay.getY(),
+            juce::Colour(0xff29343c), bay.getRight(), bay.getBottom(),
+            false);
+        g.setGradientFill(bayEdge);
+        g.drawRoundedRectangle(bay.reduced(0.5f), 5.0f, 1.0f);
+
+        g.setColour(juce::Colour(0xffc9a66d).withAlpha(0.45f));
+        g.drawRoundedRectangle(bay.reduced(3.0f), 4.0f, 0.6f);
+    }
+
+    // Central meter recess.
 
     // Central gain-reduction display.
     const juce::Rectangle<float> display(105.0f, 83.0f, 285.0f, 176.0f);
