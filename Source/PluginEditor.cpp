@@ -898,46 +898,67 @@ void PJESVCompAudioProcessorEditor::paint(juce::Graphics& g)
                    p.x + 1.5f, p.y - 1.5f, 0.7f);
     }
 
-    // Raised brand plate.
+    // Raised vintage manufacturer plaque with machined champagne-metal trim.
+    const juce::Rectangle<float> brandPlate(103.0f, 9.0f, 289.0f, 57.0f);
+
+    g.setColour(juce::Colour(0xff05090d).withAlpha(0.9f));
+    g.fillRoundedRectangle(brandPlate.translated(0.0f, 2.0f), 5.0f);
+
     juce::ColourGradient brandGradient(
-        juce::Colour(0xff53616a), 0.0f, 8.0f,
-        juce::Colour(0xff18232c), 0.0f, 65.0f,
+        juce::Colour(0xff68747a), 0.0f, 9.0f,
+        juce::Colour(0xff17232c), 0.0f, 66.0f,
         false);
     g.setGradientFill(brandGradient);
-    g.fillRoundedRectangle(103.0f, 9.0f, 289.0f, 57.0f, 5.0f);
+    g.fillRoundedRectangle(brandPlate, 5.0f);
 
-    g.setColour(juce::Colour(0xffc9a66d));
-    g.drawRoundedRectangle(103.0f, 9.0f, 289.0f, 57.0f, 5.0f, 0.8f);
+    g.setColour(juce::Colour(0xffd5b77f).withAlpha(0.9f));
+    g.drawRoundedRectangle(brandPlate, 5.0f, 1.0f);
 
-    g.setColour(juce::Colour(0xfff1eadb));
+    g.setColour(juce::Colour(0xffffe6b0).withAlpha(0.24f));
+    g.drawRoundedRectangle(brandPlate.reduced(2.0f), 4.0f, 0.65f);
+
+    g.setColour(juce::Colour(0xfff5efdf));
     g.setFont(juce::Font(23.0f, juce::Font::bold));
     g.drawText("PJES VCOMP", 105, 13, 285, 31,
                juce::Justification::centred);
 
-    g.setColour(juce::Colour(0xffd0ad70));
+    g.setColour(juce::Colour(0xffe0bd7b));
     g.setFont(juce::Font(8.5f, juce::Font::bold));
     g.drawText("PROFESSIONAL VOCAL COMPRESSOR",
                105, 43, 285, 15,
                juce::Justification::centred);
 
-    // Recessed left and right fader bays.
+    // Deep recessed fader wells with machined metallic bevels.
     for (const auto& bay : {
         juce::Rectangle<float>(13.0f, 82.0f, 83.0f, 333.0f),
         juce::Rectangle<float>(399.0f, 82.0f, 83.0f, 333.0f)
     })
     {
-        g.setColour(juce::Colour(0xff080e13));
+        g.setColour(juce::Colour(0xff05090d).withAlpha(0.95f));
+        g.fillRoundedRectangle(bay.translated(0.0f, 1.5f), 5.0f);
+
+        juce::ColourGradient wellGradient(
+            juce::Colour(0xff111a21), bay.getX(), bay.getY(),
+            juce::Colour(0xff050a0f), bay.getRight(), bay.getBottom(),
+            false);
+        g.setGradientFill(wellGradient);
         g.fillRoundedRectangle(bay, 5.0f);
 
         juce::ColourGradient bayEdge(
-            juce::Colour(0xff68747a), bay.getX(), bay.getY(),
-            juce::Colour(0xff29343c), bay.getRight(), bay.getBottom(),
+            juce::Colour(0xff879096), bay.getX(), bay.getY(),
+            juce::Colour(0xff26323a), bay.getRight(), bay.getBottom(),
             false);
         g.setGradientFill(bayEdge);
-        g.drawRoundedRectangle(bay.reduced(0.5f), 5.0f, 1.0f);
+        g.drawRoundedRectangle(bay.reduced(0.5f), 5.0f, 1.1f);
 
-        g.setColour(juce::Colour(0xffc9a66d).withAlpha(0.45f));
-        g.drawRoundedRectangle(bay.reduced(3.0f), 4.0f, 0.6f);
+        g.setColour(juce::Colour(0xffc9a66d).withAlpha(0.58f));
+        g.drawRoundedRectangle(bay.reduced(2.5f), 4.0f, 0.65f);
+
+        g.setColour(juce::Colour(0xfff5e5c3).withAlpha(0.12f));
+        g.drawLine(
+            bay.getX() + 7.0f, bay.getY() + 5.0f,
+            bay.getRight() - 7.0f, bay.getY() + 5.0f,
+            0.7f);
     }
 
     // Central meter recess.
@@ -945,13 +966,27 @@ void PJESVCompAudioProcessorEditor::paint(juce::Graphics& g)
     // Central gain-reduction display.
     const juce::Rectangle<float> display(105.0f, 83.0f, 285.0f, 176.0f);
 
-    g.setColour(darkColour);
+    // Deep graphite instrument surround with precision champagne trim.
+    juce::ColourGradient displayGradient(
+        juce::Colour(0xff303a42), display.getX(), display.getY(),
+        juce::Colour(0xff0a1118), display.getRight(), display.getBottom(),
+        false);
+    g.setGradientFill(displayGradient);
     g.fillRoundedRectangle(display, 6.0f);
 
-    g.setColour(juce::Colour(0xff42494d));
-    g.drawRoundedRectangle(display.reduced(3.0f), 5.0f, 1.0f);
+    g.setColour(juce::Colour(0xff070c11).withAlpha(0.9f));
+    g.drawRoundedRectangle(display.reduced(1.0f), 5.5f, 1.2f);
 
-    g.setColour(juce::Colour(0xffe5e4dc));
+    g.setColour(juce::Colour(0xffc9a66d).withAlpha(0.68f));
+    g.drawRoundedRectangle(display.reduced(2.5f), 5.0f, 0.75f);
+
+    g.setColour(juce::Colour(0xffffe7b5).withAlpha(0.12f));
+    g.drawLine(
+        display.getX() + 9.0f, display.getY() + 4.0f,
+        display.getRight() - 9.0f, display.getY() + 4.0f,
+        0.7f);
+
+    g.setColour(juce::Colour(0xfff1eadb));
     g.setFont(juce::Font(11.0f, juce::Font::bold));
     g.drawText("GAIN REDUCTION",
                118, 91, 259, 18,
@@ -1236,14 +1271,39 @@ void PJESVCompAudioProcessorEditor::paint(juce::Graphics& g)
     const float outputL = audioProcessor.getOutputLevelDb(0);
     const float outputR = audioProcessor.getOutputLevelDb(1);
 
-    g.setColour(darkColour);
-    g.setFont(juce::Font(10.0f, juce::Font::bold));
+    // Recessed stereo input and output instrument readout windows.
+    const juce::Rectangle<float> inputWindow(111.0f, 281.0f, 125.0f, 29.0f);
+    const juce::Rectangle<float> outputWindow(259.0f, 281.0f, 125.0f, 29.0f);
+
+    for (const auto& window : { inputWindow, outputWindow })
+    {
+        juce::ColourGradient windowGradient(
+            juce::Colour(0xff05090d), window.getX(), window.getY(),
+            juce::Colour(0xff18232a), window.getRight(), window.getBottom(),
+            false);
+        g.setGradientFill(windowGradient);
+        g.fillRoundedRectangle(window, 3.0f);
+
+        g.setColour(juce::Colour(0xffc9a66d).withAlpha(0.72f));
+        g.drawRoundedRectangle(window, 3.0f, 0.7f);
+
+        g.setColour(juce::Colour(0xffffe6b0).withAlpha(0.12f));
+        g.drawLine(
+            window.getX() + 4.0f, window.getY() + 2.0f,
+            window.getRight() - 4.0f, window.getY() + 2.0f,
+            0.55f);
+    }
+
+    // Champagne-engraved stereo section headings.
+    g.setColour(juce::Colour(0xffe0bd7b));
+    g.setFont(juce::Font(10.5f, juce::Font::bold));
     g.drawText("INPUT", 111, 265, 125, 17,
                juce::Justification::centred);
     g.drawText("OUTPUT", 259, 265, 125, 17,
                juce::Justification::centred);
 
-    g.setColour(blueColour);
+    // Live stereo levels in clear warm-ivory lettering.
+    g.setColour(juce::Colour(0xfff5efdf));
     g.setFont(juce::Font(11.5f, juce::Font::bold));
 
     g.drawText("L  " + juce::String(inputL, 1) + " dBFS",
@@ -1262,12 +1322,43 @@ void PJESVCompAudioProcessorEditor::paint(juce::Graphics& g)
                259, 296, 125, 13,
                juce::Justification::centred);
 
-    // Divider above the lower control section.
-    g.setColour(juce::Colour(0xff687780));
-    g.drawLine(15.0f, 474.0f, 480.0f, 474.0f, 1.0f);
+    // Recessed lower control deck, visually unifying the hardware.
+    const juce::Rectangle<float> lowerDeck(13.0f, 481.0f, 469.0f, 111.0f);
 
-    // Brand footer.
-    g.setColour(mutedColour);
+    juce::ColourGradient lowerDeckGradient(
+        juce::Colour(0xff29343c), lowerDeck.getX(), lowerDeck.getY(),
+        juce::Colour(0xff0b1219), lowerDeck.getRight(), lowerDeck.getBottom(),
+        false);
+    g.setGradientFill(lowerDeckGradient);
+    g.fillRoundedRectangle(lowerDeck, 5.0f);
+
+    g.setColour(juce::Colour(0xff05090d).withAlpha(0.9f));
+    g.drawRoundedRectangle(lowerDeck, 5.0f, 1.0f);
+
+    g.setColour(juce::Colour(0xffc9a66d).withAlpha(0.48f));
+    g.drawRoundedRectangle(lowerDeck.reduced(2.0f), 4.0f, 0.65f);
+
+    g.setColour(juce::Colour(0xffffe6b0).withAlpha(0.12f));
+    g.drawLine(
+        lowerDeck.getX() + 8.0f, lowerDeck.getY() + 2.0f,
+        lowerDeck.getRight() - 8.0f, lowerDeck.getY() + 2.0f,
+        0.6f);
+
+    // Refined double champagne divider above the lower control section.
+    g.setColour(juce::Colour(0xff080e14).withAlpha(0.85f));
+    g.drawLine(15.0f, 475.0f, 480.0f, 475.0f, 1.4f);
+
+    g.setColour(champagneColour.withAlpha(0.82f));
+    g.drawLine(15.0f, 473.0f, 480.0f, 473.0f, 0.8f);
+
+    g.setColour(juce::Colour(0xfff1eadb).withAlpha(0.16f));
+    g.drawLine(15.0f, 471.5f, 480.0f, 471.5f, 0.45f);
+
+    // Engraved manufacturer inscription.
+    g.setColour(juce::Colour(0xffc9a66d).withAlpha(0.72f));
+    g.drawLine(105.0f, 595.0f, 390.0f, 595.0f, 0.55f);
+
+    g.setColour(juce::Colour(0xffe0bd7b));
     g.setFont(juce::Font(8.5f, juce::Font::bold));
     g.drawText("DESIGNED AND DEVELOPED IN SIERRA LEONE",
                20, 598, 455, 13,
