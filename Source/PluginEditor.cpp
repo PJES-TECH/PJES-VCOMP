@@ -43,21 +43,22 @@ namespace
         bool arc, opto, warm;
     };
 
-    // Vocal presets are practical starting points, not fixed mastering recipes.
-    const std::array<VocalPreset, 12> vocalPresets
+    // Factory default and vocal presets are practical starting points.
+    const std::array<VocalPreset, 13> vocalPresets
     {{
+        { "DEFAULT - FACTORY RESET", -28.3f, 2.0f, 97.3f, 230.0f, 3.6f, 100.0f,  0.0f, true,  false, false },
         { "Vocal Natural",    -24.0f, 2.0f, 25.0f, 180.0f, 2.5f, 100.0f,  0.0f, true,  false, false },
-        { "Vocal Smooth",     -26.0f, 2.5f, 18.0f, 260.0f, 3.0f, 100.0f,  0.0f, true,  true,  false },
-        { "Vocal Warm",       -27.0f, 3.0f, 22.0f, 220.0f, 3.5f, 100.0f, -0.5f, true,  true,  true  },
+        { "Vocal Smooth",     -26.0f, 2.5f, 18.0f, 260.0f, 3.0f,  85.0f,  0.0f, true,  true,  false },
+        { "Vocal Warm",       -27.0f, 3.0f, 22.0f, 220.0f, 3.5f,  85.0f, -0.5f, true,  true,  true  },
         { "Vocal Lead",       -25.0f, 3.5f, 12.0f, 150.0f, 4.0f, 100.0f, -0.5f, true,  false, false },
-        { "Vocal Soft",       -30.0f, 1.8f, 45.0f, 300.0f, 2.0f, 100.0f,  0.0f, true,  true,  false },
-        { "Vocal Powerful",   -28.0f, 4.0f,  8.0f, 120.0f, 4.5f, 100.0f, -1.0f, false, false, false },
+        { "Vocal Soft",       -30.0f, 1.8f, 45.0f, 300.0f, 2.0f,  80.0f,  0.0f, true,  true,  false },
+        { "Vocal Powerful",   -28.0f, 4.0f,  8.0f, 120.0f, 4.5f,  85.0f, -1.0f, false, false, false },
         { "Vocal Rap",        -25.0f, 4.5f,  3.0f,  85.0f, 4.0f, 100.0f, -1.0f, false, false, false },
         { "Vocal Aggressive", -30.0f, 6.0f,  1.0f,  70.0f, 5.0f, 100.0f, -1.0f, false, false, true  },
-        { "Vocal Broadcast",  -29.0f, 3.0f, 15.0f, 240.0f, 4.0f, 100.0f, -1.0f, true,  true,  false },
-        { "Vocal Air",        -23.0f, 1.7f, 35.0f, 190.0f, 2.0f, 100.0f,  0.0f, true,  false, false },
+        { "Vocal Broadcast",  -29.0f, 3.0f, 15.0f, 240.0f, 4.0f,  85.0f, -1.0f, true,  true,  false },
+        { "Vocal Air",        -23.0f, 1.7f, 35.0f, 190.0f, 2.0f,  75.0f,  0.0f, true,  false, false },
         { "Vocal Parallel",   -30.0f, 5.0f,  5.0f, 110.0f, 3.0f,  65.0f,  0.0f, false, false, false },
-        { "Vocal Vintage",    -28.0f, 2.8f, 30.0f, 350.0f, 3.5f, 100.0f, -0.5f, true,  true,  true  }
+        { "Vocal Vintage",    -28.0f, 2.8f, 30.0f, 350.0f, 3.5f,  85.0f, -0.5f, true,  true,  true  }
     }};
 }
 
@@ -784,6 +785,17 @@ PJESVCompAudioProcessorEditor::PJESVCompAudioProcessorEditor(
 
     configurePresetSelector();
 
+    // Restore the last selected factory preset from the saved DAW state.
+    const int savedPreset = static_cast<int>(
+        audioProcessor.parameters.state.getProperty("selectedPreset", 0));
+
+    if (savedPreset >= 1
+        && savedPreset <= static_cast<int>(vocalPresets.size()))
+    {
+        presetSelector.setSelectedId(
+            savedPreset, juce::dontSendNotification);
+    }
+
     // Configure all seven real sliders.
     configureSlider(sliders[0], juce::Slider::LinearVertical);
     configureSlider(sliders[1], juce::Slider::LinearVertical);
@@ -874,7 +886,7 @@ void PJESVCompAudioProcessorEditor::configurePresetSelector()
     presetSelector.setLookAndFeel(&lookAndFeel);
     presetSelector.setTextWhenNothingSelected("SELECT VOCAL PRESET");
     presetSelector.setJustificationType(juce::Justification::centred);
-    presetSelector.setTooltip("Choose one of the 12 factory vocal presets.");
+    presetSelector.setTooltip("Choose the factory default or one of 12 vocal presets.");
 
     presetSelector.setColour(
         juce::ComboBox::backgroundColourId, juce::Colour(0xff111a22));
@@ -933,6 +945,10 @@ void PJESVCompAudioProcessorEditor::loadVocalPreset(int presetIndex)
     setParameter("arc",  preset.arc  ? 1.0f : 0.0f);
     setParameter("opto", preset.opto ? 1.0f : 0.0f);
     setParameter("warm", preset.warm ? 1.0f : 0.0f);
+
+    // Store the preset identity alongside APVTS parameters for DAW recall.
+    audioProcessor.parameters.state.setProperty(
+        "selectedPreset", presetIndex, nullptr);
 }
 
 void PJESVCompAudioProcessorEditor::paint(juce::Graphics& g)
