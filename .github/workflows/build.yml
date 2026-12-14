@@ -34,7 +34,7 @@ jobs:
 
   macos-au:
     name: macOS Intel AU Component (High Sierra 10.13)
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
 
     steps:
       - name: Checkout repository
