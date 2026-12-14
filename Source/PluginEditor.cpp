@@ -881,21 +881,51 @@ void PJESVCompAudioProcessorEditor::paint(juce::Graphics& g)
     g.setColour(juce::Colour(0xffc9a66d).withAlpha(0.75f));
     g.drawRoundedRectangle(chassis.reduced(7.0f), 5.0f, 0.7f);
 
-    // Chassis fasteners.
+    // Four prominent machined-metal chassis mounting screws.
     for (const auto& p : { juce::Point<float>(15.0f, 17.0f),
                            juce::Point<float>(480.0f, 17.0f),
                            juce::Point<float>(15.0f, 583.0f),
                            juce::Point<float>(480.0f, 583.0f) })
     {
-        juce::ColourGradient screw(
-            juce::Colour(0xffe0dfd7), p.x - 3.0f, p.y - 3.0f,
-            juce::Colour(0xff4a555b), p.x + 3.0f, p.y + 3.0f,
+        // Deep shadow gives the fastener physical height.
+        g.setColour(juce::Colour(0xff030609).withAlpha(0.95f));
+        g.fillEllipse(p.x - 10.0f, p.y - 9.0f,
+                      20.0f, 20.0f);
+
+        // Machined champagne mounting washer.
+        juce::ColourGradient washer(
+            juce::Colour(0xffffe2a0), p.x - 8.0f, p.y - 8.0f,
+            juce::Colour(0xff73532b), p.x + 8.0f, p.y + 8.0f,
             true);
-        g.setGradientFill(screw);
-        g.fillEllipse(p.x - 3.0f, p.y - 3.0f, 6.0f, 6.0f);
-        g.setColour(juce::Colour(0xff303a40));
-        g.drawLine(p.x - 1.5f, p.y + 1.5f,
-                   p.x + 1.5f, p.y - 1.5f, 0.7f);
+        g.setGradientFill(washer);
+        g.fillEllipse(p.x - 9.0f, p.y - 9.0f,
+                      18.0f, 18.0f);
+
+        // Bright raised stainless-steel screw head.
+        juce::ColourGradient head(
+            juce::Colour(0xffffffff), p.x - 5.5f, p.y - 6.0f,
+            juce::Colour(0xff626e75), p.x + 6.0f, p.y + 6.0f,
+            true);
+        g.setGradientFill(head);
+        g.fillEllipse(p.x - 6.8f, p.y - 6.8f,
+                      13.6f, 13.6f);
+
+        // Fine polished outer bevel.
+        g.setColour(juce::Colour(0xfff8f2df).withAlpha(0.9f));
+        g.drawEllipse(p.x - 6.8f, p.y - 6.8f,
+                      13.6f, 13.6f, 0.8f);
+
+        // Clearly visible recessed Phillips cross.
+        g.setColour(juce::Colour(0xff182127));
+        g.drawLine(p.x - 3.5f, p.y - 3.5f,
+                   p.x + 3.5f, p.y + 3.5f, 2.0f);
+        g.drawLine(p.x - 3.5f, p.y + 3.5f,
+                   p.x + 3.5f, p.y - 3.5f, 2.0f);
+
+        // Subtle metallic reflection inside the slot.
+        g.setColour(juce::Colour(0xffe8e2d2).withAlpha(0.7f));
+        g.drawLine(p.x - 3.0f, p.y - 3.0f,
+                   p.x - 0.5f, p.y - 0.5f, 0.55f);
     }
 
     // Raised vintage manufacturer plaque with machined champagne-metal trim.
