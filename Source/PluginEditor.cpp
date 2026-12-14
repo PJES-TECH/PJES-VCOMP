@@ -34,6 +34,31 @@ namespace
     {
         "ARC", "OPTO", "WARM"
     };
+
+    struct VocalPreset
+    {
+        const char* name;
+        float threshold, ratio, attack, release;
+        float gain, mix, trim;
+        bool arc, opto, warm;
+    };
+
+    // Vocal presets are practical starting points, not fixed mastering recipes.
+    const std::array<VocalPreset, 12> vocalPresets
+    {{
+        { "Vocal Natural",    -24.0f, 2.0f, 25.0f, 180.0f, 2.5f, 100.0f,  0.0f, true,  false, false },
+        { "Vocal Smooth",     -26.0f, 2.5f, 18.0f, 260.0f, 3.0f, 100.0f,  0.0f, true,  true,  false },
+        { "Vocal Warm",       -27.0f, 3.0f, 22.0f, 220.0f, 3.5f, 100.0f, -0.5f, true,  true,  true  },
+        { "Vocal Lead",       -25.0f, 3.5f, 12.0f, 150.0f, 4.0f, 100.0f, -0.5f, true,  false, false },
+        { "Vocal Soft",       -30.0f, 1.8f, 45.0f, 300.0f, 2.0f, 100.0f,  0.0f, true,  true,  false },
+        { "Vocal Powerful",   -28.0f, 4.0f,  8.0f, 120.0f, 4.5f, 100.0f, -1.0f, false, false, false },
+        { "Vocal Rap",        -25.0f, 4.5f,  3.0f,  85.0f, 4.0f, 100.0f, -1.0f, false, false, false },
+        { "Vocal Aggressive", -30.0f, 6.0f,  1.0f,  70.0f, 5.0f, 100.0f, -1.0f, false, false, true  },
+        { "Vocal Broadcast",  -29.0f, 3.0f, 15.0f, 240.0f, 4.0f, 100.0f, -1.0f, true,  true,  false },
+        { "Vocal Air",        -23.0f, 1.7f, 35.0f, 190.0f, 2.0f, 100.0f,  0.0f, true,  false, false },
+        { "Vocal Parallel",   -30.0f, 5.0f,  5.0f, 110.0f, 3.0f,  65.0f,  0.0f, false, false, false },
+        { "Vocal Vintage",    -28.0f, 2.8f, 30.0f, 350.0f, 3.5f, 100.0f, -0.5f, true,  true,  true  }
+    }};
 }
 
 
@@ -757,6 +782,8 @@ PJESVCompAudioProcessorEditor::PJESVCompAudioProcessorEditor(
     setSize(495, 620);
     setResizable(false, false);
 
+    configurePresetSelector();
+
     // Configure all seven real sliders.
     configureSlider(sliders[0], juce::Slider::LinearVertical);
     configureSlider(sliders[1], juce::Slider::LinearVertical);
@@ -842,6 +869,72 @@ void PJESVCompAudioProcessorEditor::configureLabel(
     label.setJustificationType(juce::Justification::centred);
 }
 
+void PJESVCompAudioProcessorEditor::configurePresetSelector()
+{
+    presetSelector.setLookAndFeel(&lookAndFeel);
+    presetSelector.setTextWhenNothingSelected("SELECT VOCAL PRESET");
+    presetSelector.setJustificationType(juce::Justification::centred);
+    presetSelector.setTooltip("Choose one of the 12 factory vocal presets.");
+
+    presetSelector.setColour(
+        juce::ComboBox::backgroundColourId, juce::Colour(0xff111a22));
+    presetSelector.setColour(
+        juce::ComboBox::textColourId, ivoryColour);
+    presetSelector.setColour(
+        juce::ComboBox::outlineColourId, champagneColour);
+    presetSelector.setColour(
+        juce::ComboBox::arrowColourId, champagneColour);
+    presetSelector.setColour(
+        juce::ComboBox::focusedOutlineColourId, orangeColour);
+
+    for (size_t i = 0; i < vocalPresets.size(); ++i)
+        presetSelector.addItem(vocalPresets[i].name,
+                               static_cast<int>(i) + 1);
+
+    presetSelector.setSelectedId(0, juce::dontSendNotification);
+
+    presetSelector.onChange = [this]
+    {
+        const int selected = presetSelector.getSelectedId();
+        if (selected > 0)
+            loadVocalPreset(selected);
+    };
+
+    addAndMakeVisible(presetSelector);
+}
+
+void PJESVCompAudioProcessorEditor::loadVocalPreset(int presetIndex)
+{
+    if (presetIndex < 1
+        || presetIndex > static_cast<int>(vocalPresets.size()))
+        return;
+
+    const auto& preset = vocalPresets[
+        static_cast<size_t>(presetIndex - 1)];
+
+    auto setParameter = [this](const char* parameterID, float value)
+    {
+        if (auto* parameter =
+                audioProcessor.parameters.getParameter(parameterID))
+        {
+            parameter->setValueNotifyingHost(
+                parameter->convertTo0to1(value));
+        }
+    };
+
+    setParameter("threshold", preset.threshold);
+    setParameter("ratio",     preset.ratio);
+    setParameter("attack",    preset.attack);
+    setParameter("release",   preset.release);
+    setParameter("gain",      preset.gain);
+    setParameter("mix",       preset.mix);
+    setParameter("trim",      preset.trim);
+
+    setParameter("arc",  preset.arc  ? 1.0f : 0.0f);
+    setParameter("opto", preset.opto ? 1.0f : 0.0f);
+    setParameter("warm", preset.warm ? 1.0f : 0.0f);
+}
+
 void PJESVCompAudioProcessorEditor::paint(juce::Graphics& g)
 {
     g.fillAll(backgroundColour);
@@ -905,11 +998,7 @@ void PJESVCompAudioProcessorEditor::paint(juce::Graphics& g)
     g.drawText("PJES VCOMP", 105, 13, 285, 31,
                juce::Justification::centred);
 
-    g.setColour(juce::Colour(0xffe0bd7b));
-    g.setFont(juce::Font(8.5f, juce::Font::bold));
-    g.drawText("PROFESSIONAL VOCAL COMPRESSOR",
-               105, 43, 285, 15,
-               juce::Justification::centred);
+    // The vocal preset selector occupies the former subtitle line.
 
     // Deep recessed fader wells with machined metallic bevels.
     for (const auto& bay : {
@@ -1404,6 +1493,9 @@ void PJESVCompAudioProcessorEditor::paint(juce::Graphics& g)
 
 void PJESVCompAudioProcessorEditor::resized()
 {
+    // Vocal preset selector in the existing manufacturer plaque.
+    presetSelector.setBounds(111, 44, 273, 17);
+
     // Threshold fader.
     labels[0].setBounds(15, 87, 79, 20);
     sliders[0].setBounds(19, 109, 71, 285);

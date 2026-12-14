@@ -49,6 +49,12 @@ private:
     // ARC, Opto and Warm switches.
     std::array<juce::ToggleButton, 3> switches;
 
+    // Factory vocal preset selector.
+    juce::ComboBox presetSelector;
+
+    void loadVocalPreset(int presetIndex);
+    void configurePresetSelector();
+
     using SliderAttachment =
         juce::AudioProcessorValueTreeState::SliderAttachment;
 
