@@ -66,3 +66,44 @@ target_link_libraries(PJES_VCOMP PRIVATE
     juce::juce_recommended_lto_flags
     juce::juce_recommended_warning_flags
 )
+
+# ============================================================
+# Independent DSP unit-test executable
+# ============================================================
+
+juce_add_console_app(VCOMPUnitTests
+    PRODUCT_NAME "PJES VCOMP Unit Tests"
+    NEEDS_WEB_BROWSER FALSE
+    NEEDS_CURL FALSE
+)
+
+juce_generate_juce_header(VCOMPUnitTests)
+
+target_sources(VCOMPUnitTests PRIVATE
+    Source/PluginProcessor.cpp
+    Tests/Main.cpp
+    Tests/PluginProcessorTestSupport.cpp
+    Tests/PluginProcessorTests.cpp
+)
+
+target_compile_definitions(VCOMPUnitTests PRIVATE
+    JUCE_UNIT_TESTS=1
+    PJES_VCOMP_UNIT_TESTS=1
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+)
+
+target_link_libraries(VCOMPUnitTests PRIVATE
+    juce::juce_audio_utils
+    juce::juce_dsp
+    juce::juce_recommended_config_flags
+    juce::juce_recommended_lto_flags
+    juce::juce_recommended_warning_flags
+)
+
+enable_testing()
+
+add_test(
+    NAME VCOMPUnitTests
+    COMMAND VCOMPUnitTests
+)

@@ -395,10 +395,12 @@ void PJESVCompAudioProcessor::setStateInformation(
     }
 }
 
+#if !defined(PJES_VCOMP_UNIT_TESTS)
 juce::AudioProcessorEditor* PJESVCompAudioProcessor::createEditor()
 {
     return new PJESVCompAudioProcessorEditor(*this);
 }
+#endif
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
