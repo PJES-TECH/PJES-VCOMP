@@ -1,6 +1,7 @@
 #include "PluginEditor.h"
 
 #include <cmath>
+#include <vector>
 
 namespace
 {
@@ -35,31 +36,132 @@ namespace
         "ARC", "OPTO", "WARM"
     };
 
+
     struct VocalPreset
     {
+        const char* category;
         const char* name;
         float threshold, ratio, attack, release;
         float gain, mix, trim;
         bool arc, opto, warm;
     };
 
-    // Factory default and vocal presets are practical starting points.
-    const std::array<VocalPreset, 13> vocalPresets
-    {{
-        { "DEFAULT - FACTORY RESET", -28.3f, 2.0f, 97.3f, 230.0f, 3.6f, 100.0f,  0.0f, true,  false, false },
-        { "Vocal Natural",    -24.0f, 2.0f, 25.0f, 180.0f, 2.5f, 100.0f,  0.0f, true,  false, false },
-        { "Vocal Smooth",     -26.0f, 2.5f, 18.0f, 260.0f, 3.0f,  85.0f,  0.0f, true,  true,  false },
-        { "Vocal Warm",       -27.0f, 3.0f, 22.0f, 220.0f, 3.5f,  85.0f, -0.5f, true,  true,  true  },
-        { "Vocal Lead",       -25.0f, 3.5f, 12.0f, 150.0f, 4.0f, 100.0f, -0.5f, true,  false, false },
-        { "Vocal Soft",       -30.0f, 1.8f, 45.0f, 300.0f, 2.0f,  80.0f,  0.0f, true,  true,  false },
-        { "Vocal Powerful",   -28.0f, 4.0f,  8.0f, 120.0f, 4.5f,  85.0f, -1.0f, false, false, false },
-        { "Vocal Rap",        -25.0f, 4.5f,  3.0f,  85.0f, 4.0f, 100.0f, -1.0f, false, false, false },
-        { "Vocal Aggressive", -30.0f, 6.0f,  1.0f,  70.0f, 5.0f, 100.0f, -1.0f, false, false, true  },
-        { "Vocal Broadcast",  -29.0f, 3.0f, 15.0f, 240.0f, 4.0f,  85.0f, -1.0f, true,  true,  false },
-        { "Vocal Air",        -23.0f, 1.7f, 35.0f, 190.0f, 2.0f,  75.0f,  0.0f, true,  false, false },
-        { "Vocal Parallel",   -30.0f, 5.0f,  5.0f, 110.0f, 3.0f,  65.0f,  0.0f, false, false, false },
-        { "Vocal Vintage",    -28.0f, 2.8f, 30.0f, 350.0f, 3.5f,  85.0f, -0.5f, true,  true,  true  }
-    }};
+    // Factory preset library. Original 13 entries remain first.
+    const std::vector<VocalPreset> factoryPresets
+    {
+        // FACTORY DEFAULT
+        { "FACTORY DEFAULT", "DEFAULT - FACTORY RESET", -28.3f, 2.0f, 97.3f, 230.0f, 3.6f, 100.0f,  0.0f, true,  false, false },
+
+        // VOCALS - Original presets preserved
+        { "VOCALS", "Vocal Natural",    -24.0f, 2.0f, 25.0f, 180.0f, 2.5f, 100.0f,  0.0f, true,  false, false },
+        { "VOCALS", "Vocal Smooth",     -26.0f, 2.5f, 18.0f, 260.0f, 3.0f,  85.0f,  0.0f, true,  true,  false },
+        { "VOCALS", "Vocal Warm",       -27.0f, 3.0f, 22.0f, 220.0f, 3.5f,  85.0f, -0.5f, true,  true,  true  },
+        { "VOCALS", "Vocal Lead",       -25.0f, 3.5f, 12.0f, 150.0f, 4.0f, 100.0f, -0.5f, true,  false, false },
+        { "VOCALS", "Vocal Soft",       -30.0f, 1.8f, 45.0f, 300.0f, 2.0f,  80.0f,  0.0f, true,  true,  false },
+        { "VOCALS", "Vocal Powerful",   -28.0f, 4.0f,  8.0f, 120.0f, 4.5f,  85.0f, -1.0f, false, false, false },
+        { "VOCALS", "Vocal Rap",        -25.0f, 4.5f,  3.0f,  85.0f, 4.0f, 100.0f, -1.0f, false, false, false },
+        { "VOCALS", "Vocal Aggressive", -30.0f, 6.0f,  1.0f,  70.0f, 5.0f, 100.0f, -1.0f, false, false, true  },
+        { "VOCALS", "Vocal Broadcast",  -29.0f, 3.0f, 15.0f, 240.0f, 4.0f,  85.0f, -1.0f, true,  true,  false },
+        { "VOCALS", "Vocal Air",        -23.0f, 1.7f, 35.0f, 190.0f, 2.0f,  75.0f,  0.0f, true,  false, false },
+        { "VOCALS", "Vocal Parallel",   -30.0f, 5.0f,  5.0f, 110.0f, 3.0f,  65.0f,  0.0f, false, false, false },
+        { "VOCALS", "Vocal Vintage",    -28.0f, 2.8f, 30.0f, 350.0f, 3.5f,  85.0f, -0.5f, true,  true,  true  },
+
+        // KICK
+        { "KICK", "Kick - Deep Weight",       -25, 4.0f, 35, 120, 2.0f, 100, 0, true, false, false },
+        { "KICK", "Kick - Tight Punch",       -22, 5.0f, 18,  90, 2.5f, 100, 0, false, false, false },
+        { "KICK", "Kick - Slow Attack",       -24, 3.0f, 55, 140, 2.0f, 100, 0, true, false, false },
+        { "KICK", "Kick - Fast Control",      -28, 6.0f,  2,  75, 3.0f,  90, 0, false, false, false },
+        { "KICK", "Kick - Warm Vintage",      -27, 3.0f, 25, 220, 3.0f,  85, 0, true, true, true },
+
+        // SNARE
+        { "SNARE", "Snare - Crack",           -25, 5.0f,  8, 110, 3.0f, 100, 0, false, false, false },
+        { "SNARE", "Snare - Fat Body",         -28, 4.0f, 25, 180, 3.0f,  90, 0, true, false, true },
+        { "SNARE", "Snare - Soft Control",     -24, 2.5f, 35, 240, 2.0f,  85, 0, true, true, false },
+        { "SNARE", "Snare - Aggressive",       -30, 7.0f,  2,  80, 4.0f, 100, 0, false, false, true },
+
+        // HI-HATS & CYMBALS
+        { "HI-HATS & CYMBALS", "Hi-Hat - Smooth",       -22, 2.0f,  5, 150, 1.0f,  85, 0, true, true, false },
+        { "HI-HATS & CYMBALS", "Hi-Hat - Bright Control",-25, 3.0f,  2, 100, 1.5f,  90, 0, false, false, false },
+        { "HI-HATS & CYMBALS", "Cymbals - Gentle",      -20, 1.8f, 30, 220, 1.0f,  80, 0, true, true, false },
+        { "HI-HATS & CYMBALS", "Overheads - Balanced",  -24, 2.0f, 25, 180, 1.5f,  85, 0, true, false, false },
+
+        // TOMS & PERCUSSION
+        { "TOMS & PERCUSSION", "Toms - Punch",          -25, 4.0f, 20, 150, 2.5f, 100, 0, true, false, false },
+        { "TOMS & PERCUSSION", "Toms - Smooth",         -22, 2.5f, 35, 250, 2.0f,  85, 0, true, true, false },
+        { "TOMS & PERCUSSION", "Percussion - Natural",  -24, 2.0f, 18, 160, 1.5f,  90, 0, true, false, false },
+        { "TOMS & PERCUSSION", "Percussion - Tight",    -28, 4.0f,  4,  90, 2.5f, 100, 0, false, false, false },
+        { "TOMS & PERCUSSION", "Room Drums - Sustain",  -30, 5.0f, 35, 300, 3.5f,  75, 0, true, true, true },
+
+        // BASS
+        { "BASS", "Bass - Deep Foundation",    -25, 3.0f, 30, 180, 2.5f, 100, 0, true, false, false },
+        { "BASS", "Bass - Tight & Controlled", -28, 5.0f,  5, 120, 3.0f, 100, 0, false, false, false },
+        { "BASS", "Bass - Smooth Sustain",     -26, 3.0f, 45, 300, 3.0f,  90, 0, true, true, false },
+        { "BASS", "Bass - Slap",               -24, 4.0f, 12, 100, 2.0f, 100, 0, false, false, false },
+        { "BASS", "Bass - Reggae Round",        -27, 3.5f, 25, 220, 3.0f,  90, 0, true, true, true },
+        { "BASS", "Bass - Vintage Warmth",     -29, 2.8f, 35, 350, 3.5f,  85, 0, true, true, true },
+
+        // ELECTRIC GUITAR
+        { "ELECTRIC GUITAR", "Guitar - Clean",       -23, 2.0f, 25, 180, 2.0f,  90, 0, true, false, false },
+        { "ELECTRIC GUITAR", "Guitar - Rhythm",      -25, 3.0f, 15, 150, 2.5f, 100, 0, true, false, false },
+        { "ELECTRIC GUITAR", "Guitar - Lead Sustain",-28, 4.0f, 12, 260, 3.5f,  90, 0, true, true, false },
+        { "ELECTRIC GUITAR", "Guitar - Aggressive",  -30, 6.0f,  3,  90, 4.0f, 100, 0, false, false, true },
+
+        // ACOUSTIC GUITAR
+        { "ACOUSTIC GUITAR", "Acoustic - Natural",    -23, 2.0f, 35, 200, 2.0f,  85, 0, true, false, false },
+        { "ACOUSTIC GUITAR", "Acoustic - Fingerstyle",-25, 2.5f, 25, 240, 2.5f,  85, 0, true, true, false },
+        { "ACOUSTIC GUITAR", "Acoustic - Strumming", -27, 3.0f, 12, 150, 2.5f,  90, 0, true, false, false },
+
+        // PIANO & KEYS
+        { "PIANO & KEYS", "Piano - Natural",         -22, 2.0f, 35, 220, 1.5f,  90, 0, true, false, false },
+        { "PIANO & KEYS", "Piano - Warm",            -25, 2.5f, 25, 280, 2.5f,  85, 0, true, true, true },
+        { "PIANO & KEYS", "Piano - Pop Attack",      -27, 3.0f,  8, 160, 2.5f, 100, 0, false, false, false },
+        { "PIANO & KEYS", "Electric Piano - Smooth", -24, 2.5f, 30, 240, 2.0f,  85, 0, true, true, false },
+        { "PIANO & KEYS", "Organ - Steady",          -28, 3.0f, 15, 180, 2.0f,  90, 0, true, false, false },
+
+        // SYNTHS
+        { "SYNTHS", "Synth Pad - Gentle",            -22, 1.8f, 50, 350, 1.5f,  80, 0, true, true, false },
+        { "SYNTHS", "Synth Lead - Forward",          -26, 3.5f,  8, 140, 3.0f, 100, 0, false, false, false },
+        { "SYNTHS", "Synth Bass - Firm",             -28, 4.0f, 10, 130, 2.5f, 100, 0, false, false, false },
+        { "SYNTHS", "Arpeggio - Consistent",          -24, 2.5f,  5, 110, 2.0f,  90, 0, true, false, false },
+
+        // ORCHESTRAL
+        { "ORCHESTRAL", "Strings - Smooth",           -22, 2.0f, 45, 300, 1.5f,  85, 0, true, true, false },
+        { "ORCHESTRAL", "Brass - Controlled",         -26, 3.0f, 18, 180, 2.0f,  90, 0, true, false, false },
+        { "ORCHESTRAL", "Woodwinds - Natural",        -23, 2.0f, 30, 220, 1.5f,  85, 0, true, false, false },
+
+        // MIXING & BUS PROCESSING
+        { "MIXING & BUS", "Drum Bus - Glue",           -25, 2.5f, 30, 180, 2.0f,  85, 0, true, false, false },
+        { "MIXING & BUS", "Mix Bus - Gentle Glue",    -22, 1.8f, 45, 250, 1.5f,  80, 0, true, false, false },
+        { "MIXING & BUS", "Instrument Bus - Cohesion",-24, 2.0f, 35, 220, 2.0f,  85, 0, true, false, false },
+        { "MIXING & BUS", "Parallel - Punch",         -30, 6.0f,  3, 100, 3.0f,  65, 0, false, false, false },
+        { "MIXING & BUS", "Vocal Bus - Cohesive",     -26, 2.5f, 25, 200, 2.0f,  85, 0, true, true, false },
+        { "MIXING & BUS", "Bass Bus - Stable",        -27, 3.0f, 25, 180, 2.5f,  90, 0, true, false, false },
+
+        // MASTERING
+        { "MASTERING", "Master - Transparent",        -18, 1.5f, 50, 300, 0.5f,  80, 0, true, false, false },
+        { "MASTERING", "Master - Gentle Glue",        -20, 1.7f, 40, 250, 1.0f,  85, 0, true, false, false },
+        { "MASTERING", "Master - Warm",               -22, 2.0f, 35, 280, 1.5f,  85, 0, true, true, true },
+        { "MASTERING", "Master - Punch",              -24, 2.0f, 25, 180, 1.5f,  90, 0, false, false, false },
+        { "MASTERING", "Master - Dynamic Control",    -25, 2.5f, 30, 220, 1.0f,  85, 0, true, false, false },
+
+        // GENRES
+        { "GENRES", "Reggae - Bass & Groove",          -27, 3.0f, 28, 230, 2.5f,  90, 0, true, true, true },
+        { "GENRES", "Dancehall - Firm Impact",         -29, 4.5f,  5, 110, 3.5f, 100, 0, false, false, true },
+        { "GENRES", "Afrobeat - Percussive Glue",      -26, 2.8f, 18, 170, 2.5f,  90, 0, true, false, false },
+        { "GENRES", "Gospel - Worship Smooth",         -25, 2.5f, 30, 240, 2.5f,  85, 0, true, true, false },
+        { "GENRES", "Hip-Hop - Hard Punch",            -30, 5.0f,  3,  90, 3.5f, 100, 0, false, false, true },
+        { "GENRES", "R&B - Smooth Pocket",             -25, 2.5f, 25, 230, 2.5f,  85, 0, true, true, false },
+        { "GENRES", "Pop - Controlled Energy",         -26, 3.0f, 12, 160, 2.5f,  90, 0, true, false, false },
+        { "GENRES", "Rock - Aggressive Bus",            -30, 5.0f,  4, 100, 3.5f, 100, 0, false, false, true },
+
+        // CREATIVE
+        { "CREATIVE", "Vintage Character",             -28, 2.8f, 30, 350, 3.0f,  85, 0, true, true, true },
+        { "CREATIVE", "Heavy Pumping",                  -32, 8.0f,  1,  65, 4.0f, 100, 0, false, false, true },
+        { "CREATIVE", "Soft Opto Movement",             -25, 2.0f, 45, 320, 2.0f,  85, 0, true, true, false },
+        { "CREATIVE", "Transient Punch",                -27, 4.0f,  2, 100, 3.0f, 100, 0, false, false, false },
+        { "CREATIVE", "Subtle Warmth",                  -24, 2.0f, 35, 260, 2.0f,  85, 0, true, true, true }
+    };
+
 }
 
 
@@ -790,7 +892,7 @@ PJESVCompAudioProcessorEditor::PJESVCompAudioProcessorEditor(
         audioProcessor.parameters.state.getProperty("selectedPreset", 0));
 
     if (savedPreset >= 1
-        && savedPreset <= static_cast<int>(vocalPresets.size()))
+        && savedPreset <= static_cast<int>(factoryPresets.size()))
     {
         presetSelector.setSelectedId(
             savedPreset, juce::dontSendNotification);
@@ -884,9 +986,9 @@ void PJESVCompAudioProcessorEditor::configureLabel(
 void PJESVCompAudioProcessorEditor::configurePresetSelector()
 {
     presetSelector.setLookAndFeel(&lookAndFeel);
-    presetSelector.setTextWhenNothingSelected("SELECT VOCAL PRESET");
+    presetSelector.setTextWhenNothingSelected("SELECT FACTORY PRESET");
     presetSelector.setJustificationType(juce::Justification::centred);
-    presetSelector.setTooltip("Choose the factory default or one of 12 vocal presets.");
+    presetSelector.setTooltip("Browse factory presets by instrument and production category.");
 
     presetSelector.setColour(
         juce::ComboBox::backgroundColourId, juce::Colour(0xff111a22));
@@ -899,9 +1001,22 @@ void PJESVCompAudioProcessorEditor::configurePresetSelector()
     presetSelector.setColour(
         juce::ComboBox::focusedOutlineColourId, orangeColour);
 
-    for (size_t i = 0; i < vocalPresets.size(); ++i)
-        presetSelector.addItem(vocalPresets[i].name,
+    juce::String previousCategory;
+
+    for (size_t i = 0; i < factoryPresets.size(); ++i)
+    {
+        const auto category = juce::String(factoryPresets[i].category);
+
+        if (category != previousCategory)
+        {
+            presetSelector.addSectionHeading(category);
+            previousCategory = category;
+        }
+
+        // Keep the original first 13 preset IDs unchanged.
+        presetSelector.addItem(factoryPresets[i].name,
                                static_cast<int>(i) + 1);
+    }
 
     presetSelector.setSelectedId(0, juce::dontSendNotification);
 
@@ -918,10 +1033,10 @@ void PJESVCompAudioProcessorEditor::configurePresetSelector()
 void PJESVCompAudioProcessorEditor::loadVocalPreset(int presetIndex)
 {
     if (presetIndex < 1
-        || presetIndex > static_cast<int>(vocalPresets.size()))
+        || presetIndex > static_cast<int>(factoryPresets.size()))
         return;
 
-    const auto& preset = vocalPresets[
+    const auto& preset = factoryPresets[
         static_cast<size_t>(presetIndex - 1)];
 
     auto setParameter = [this](const char* parameterID, float value)
