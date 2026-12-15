@@ -2,9 +2,9 @@ name: PJES VCOMP Builds
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop-1.1]
   pull_request:
-    branches: [main]
+    branches: [main, develop-1.1]
   workflow_dispatch:
 
 permissions:
