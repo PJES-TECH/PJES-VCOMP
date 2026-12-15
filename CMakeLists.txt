@@ -85,6 +85,10 @@ target_sources(VCOMPUnitTests PRIVATE
     Tests/PluginProcessorTestSupport.cpp
     Tests/PluginProcessorTests.cpp
 )
+target_include_directories(VCOMPUnitTests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/Source
+)
+
 
 target_compile_definitions(VCOMPUnitTests PRIVATE
     JUCE_UNIT_TESTS=1
