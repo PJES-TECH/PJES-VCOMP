@@ -112,8 +112,13 @@ void PJESVCompAudioProcessor::releaseResources()
 bool PJESVCompAudioProcessor::isBusesLayoutSupported(
     const BusesLayout& layouts) const
 {
-    return layouts.getMainInputChannelSet() == juce::AudioChannelSet::stereo()
-        && layouts.getMainOutputChannelSet() == juce::AudioChannelSet::stereo();
+    const auto input = layouts.getMainInputChannelSet();
+    const auto output = layouts.getMainOutputChannelSet();
+
+    // Support matching mono and stereo configurations.
+    return input == output
+        && (input == juce::AudioChannelSet::mono()
+            || input == juce::AudioChannelSet::stereo());
 }
 
 double PJESVCompAudioProcessor::calculateGainReduction(
@@ -158,7 +163,7 @@ void PJESVCompAudioProcessor::processBlock(
     const int channels = buffer.getNumChannels();
     const int samples = buffer.getNumSamples();
 
-    if (channels < 2 || samples == 0)
+    if (channels < 1 || samples == 0)
         return;
 
     // Capture independent stereo input peaks before processing.
@@ -171,9 +176,12 @@ void PJESVCompAudioProcessor::processBlock(
             inputPeakLeft,
             std::abs(static_cast<double>(buffer.getSample(0, sample))));
 
-        inputPeakRight = std::max(
-            inputPeakRight,
-            std::abs(static_cast<double>(buffer.getSample(1, sample))));
+        if (channels > 1)
+        {
+            inputPeakRight = std::max(
+                inputPeakRight,
+                std::abs(static_cast<double>(buffer.getSample(1, sample))));
+        }
     }
 
     const float threshold = parameters.getRawParameterValue("threshold")->load();
@@ -217,10 +225,14 @@ void PJESVCompAudioProcessor::processBlock(
     for (int sample = 0; sample < samples; ++sample)
     {
         const double left = buffer.getSample(0, sample);
-        const double right = buffer.getSample(1, sample);
+        const double right = channels > 1
+            ? buffer.getSample(1, sample)
+            : left;
 
         const double peak = std::max(std::abs(left), std::abs(right));
-        const double squared = 0.5 * (left * left + right * right);
+        const double squared = channels > 1
+            ? 0.5 * (left * left + right * right)
+            : left * left;
 
         detectorRms = rmsCoefficient * detectorRms
             + (1.0 - rmsCoefficient) * squared;
@@ -275,7 +287,7 @@ void PJESVCompAudioProcessor::processBlock(
         const double compressionGain =
             juce::Decibels::decibelsToGain(-gainEnvelopeDb);
 
-        for (int channel = 0; channel < 2; ++channel)
+        for (int channel = 0; channel < channels; ++channel)
         {
             double input = buffer.getSample(channel, sample);
 
@@ -317,7 +329,7 @@ void PJESVCompAudioProcessor::processBlock(
     outputLimiter.process(context);
 
     // Trim is deliberately post-limiter.
-    for (int channel = 0; channel < 2; ++channel)
+    for (int channel = 0; channel < channels; ++channel)
     {
         for (int sample = 0; sample < samples; ++sample)
         {
@@ -339,9 +351,12 @@ void PJESVCompAudioProcessor::processBlock(
             outputPeakLeft,
             std::abs(static_cast<double>(buffer.getSample(0, sample))));
 
-        outputPeakRight = std::max(
-            outputPeakRight,
-            std::abs(static_cast<double>(buffer.getSample(1, sample))));
+        if (channels > 1)
+        {
+            outputPeakRight = std::max(
+                outputPeakRight,
+                std::abs(static_cast<double>(buffer.getSample(1, sample))));
+        }
     }
 
     inputLevelDb[0].store(static_cast<float>(
